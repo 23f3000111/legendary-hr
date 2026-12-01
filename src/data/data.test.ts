@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { seedPeople, demoPassword, initialsOf } from './people'
+import { seedPeople, demoPassword, initialsOf, DEMO_PASSWORD } from './people'
 import { STORES, TOWNS, storesInTown, storeById } from './stores'
 import { HOLIDAYS, holidayOn, holidaysFor } from './holidays'
 import { clockToMin } from '../domain/dates'
@@ -53,8 +53,11 @@ describe('the people, from the CRM', () => {
     expect(seedPeople('2026-12-01')).toEqual(people)
   })
 
-  it('gives the demo password the CRM uses', () => {
-    expect(demoPassword('limdavy28')).toBe('Start-limda-26')
+  it('gives every demo login one password of its own', () => {
+    // One password for the demo, unlike the CRM's demo rule, so the real
+    // usernames here are never published next to a guessable CRM password.
+    expect(demoPassword('limdavy28')).toBe(DEMO_PASSWORD)
+    expect(DEMO_PASSWORD.startsWith('Start-')).toBe(false)
     expect(initialsOf('Lim Davy')).toBe('LD')
   })
 })

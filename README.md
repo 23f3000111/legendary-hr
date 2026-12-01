@@ -19,8 +19,8 @@ npm run build    # type check and production build into dist/
 
 ## Signing in
 
-The sign-in screen lists everyone, one tap each. Each password is `Start-` + the first five letters
-of the username + `-26` (so `limdavy28` is `Start-limda-26`).
+The sign-in screen lists everyone, one tap each. Every demo login's password is `hrdemo2026`.
+It is a demo password of its own, unrelated to any live system.
 
 | Who | Lands on | What they do |
 |---|---|---|

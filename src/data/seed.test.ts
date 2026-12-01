@@ -69,6 +69,15 @@ describe('the sample made on 1 December 2026', () => {
     }
   })
 
+  it('gives no real person a hospital stay, a bereavement, a diagnosis or a clinic visit', () => {
+    const real = new Set(s.people.filter((p) => !p.invented).map((p) => p.id))
+    const realLeave = s.leave.filter((l) => real.has(l.personId))
+    expect(realLeave.filter((l) => l.type === 'hospital' || l.type === 'compassionate' || l.type === 'maternity')).toEqual([])
+    const words = /fever|flu|poison|pain|operation|hospital|grandmother|funeral|clinic|mediviron|mother/i
+    expect(realLeave.filter((l) => words.test(l.reason) || words.test(l.attachment ?? ''))).toEqual([])
+    expect(s.claims.filter((c) => real.has(c.personId) && (c.type === 'medical' || words.test(c.description)))).toEqual([])
+  })
+
   it('never puts leave on a day that is not a working day for the person', () => {
     for (const l of s.leave) expect(l.days).toBeGreaterThan(0)
   })

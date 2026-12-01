@@ -13,7 +13,7 @@ import { TOWNS } from '../data/stores'
 import { formatDate, todayMY } from '../domain/dates'
 import type { Person } from '../domain/types'
 
-/** Sign in, as in the CRM: username and password, with the demo logins one tap away. */
+/** Sign in with a username and password, with the demo logins one tap away. */
 export function Login() {
   const userId = useAuth((s) => s.userId)
   const signIn = useAuth((s) => s.signIn)
@@ -68,7 +68,7 @@ export function Login() {
         }}
       >
         <h1 className="text-center font-display text-[18px] font-semibold text-ink">Sign in</h1>
-        <p className="mt-1 text-center text-[12.5px] text-ink-2">With the same username you use for the CRM.</p>
+        <p className="mt-1 text-center text-[12.5px] text-ink-2">With your username and password.</p>
         <div className="mt-5 space-y-3.5">
           <Field label="Username">
             <TextInput value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" />
@@ -110,9 +110,8 @@ export function Login() {
         {demo && (
           <div className="panel mt-3 p-4 sm:p-5">
             <p className="mb-4 text-[12.5px] leading-relaxed text-ink-2">
-              Tap anyone to see the system as they would. The password for each is{' '}
-              <span className="readout text-ink">Start-</span> and the first five letters of the username, then{' '}
-              <span className="readout text-ink">-26</span>, as in the CRM.
+              Tap anyone to see the system as they would. Every demo login's password is{' '}
+              <span className="readout text-ink">hrdemo2026</span>.
             </p>
             <div className="space-y-4">
               {groups.map((g) =>

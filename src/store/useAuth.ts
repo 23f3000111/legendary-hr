@@ -1,6 +1,6 @@
 /**
- * Who is signed in. Username and password as in the CRM; this build checks
- * the CRM's demo password rule, since there is no server yet.
+ * Who is signed in. Username and password; with no server yet, this build
+ * checks the one demo password.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'

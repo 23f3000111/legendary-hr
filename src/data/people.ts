@@ -45,8 +45,13 @@ const ACCENT_OF: Record<Department, Accent> = {
   IT: 'sky',
 }
 
-/** The CRM's demo password rule, so a walkthrough uses the same habit in both. */
-export const demoPassword = (username: string): string => `Start-${username.slice(0, 5)}-26`
+/**
+ * One password for every demo login. Deliberately unlike the CRM's: the
+ * usernames here are real, so the demo never publishes a rule that could be
+ * tried against a live account.
+ */
+export const DEMO_PASSWORD = 'hrdemo2026'
+export const demoPassword = (_username: string): string => DEMO_PASSWORD
 
 export const initialsOf = (name: string): string =>
   name

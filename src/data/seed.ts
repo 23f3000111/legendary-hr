@@ -161,8 +161,8 @@ const approverIdOf = (p: Person): string =>
   p.role === 'ops' || p.role === 'pa' || p.role === 'md' ? 'davy' : 'kelly'
 
 const REASONS: Partial<Record<LeaveType, string[]>> = {
-  annual: ['Family trip', 'Visiting my parents', 'Rest', 'A wedding in the family', 'Moving house', 'Holiday'],
-  sick: ['Fever', 'Food poisoning', 'Flu', 'Back pain'],
+  annual: ['Holiday', 'Rest', 'Family time', 'Personal'],
+  sick: ['Medical certificate attached'],
 }
 
 class LeaveBook {
@@ -288,9 +288,11 @@ function makeLeave(people: Person[], today: ISODate): LeaveRequest[] {
 
   // A few that make the pay runs and balances interesting.
   const P = (id: string) => byId.get(id)!
-  book.past(P('eddielee'), 'hospital', '2026-06-15', 3, { reason: 'Appendix operation', attachment: 'Discharge note.pdf' })
-  book.past(P('gohmeeling'), 'compassionate', '2026-08-10', 2, { reason: 'Loss of my grandmother' })
-  book.past(P('tangwinnie'), 'unpaid', '2026-11-10', 2, { reason: 'Annual leave used up; family matter' })
+  // The hospital stay and the bereavement belong to the two invented leavers:
+  // no real person is given a made-up health or family event.
+  book.past(P('jason-wong'), 'hospital', '2026-06-15', 3, { reason: 'Hospital stay', attachment: 'Hospital letter.pdf' })
+  book.past(P('farah-izzati'), 'compassionate', '2026-02-09', 2, { reason: 'Family bereavement' })
+  book.past(P('tangwinnie'), 'unpaid', '2026-11-10', 2, { reason: 'Personal' })
   book.past(P('yapboonming'), 'unpaid', '2026-10-13', 1, { reason: 'Personal' })
   book.past(P('lookpohlei'), 'replacement', '2026-11-04', 1, { reason: 'For working on Deepavali' })
   book.past(P('teokoknian'), 'replacement', '2026-09-23', 1, { reason: 'For working on Malaysia Day' })
@@ -310,12 +312,12 @@ function makeLeave(people: Person[], today: ISODate): LeaveRequest[] {
   }
 
   soon('tanshimin', 'annual', 0, 2, 'approved', { appliedOffset: -14, decidedAt: stamp(addDays(today, -12), '10:05'), reason: 'Family trip to Penang' })
-  soon('shannesslow', 'annual', 2, 2, 'approved', { appliedOffset: -9, reason: 'Sister’s wedding in Ipoh' })
+  soon('shannesslow', 'annual', 2, 2, 'approved', { appliedOffset: -9, reason: 'Family event' })
   soon('ngmengxiang', 'annual', 7, 1, 'approved', { appliedOffset: -6, decidedAt: stamp(addDays(today, -4), '11:30') })
   soon('kelly', 'annual', 20, 3, 'approved', { appliedOffset: -12, decidedAt: stamp(addDays(today, -10), '18:10'), reason: 'Year end break' })
   soon('limzhixuan', 'annual', 23, 3, 'pending', { appliedOffset: -1 })
   soon('chewyingtian', 'annual', 30, 3, 'pending', { appliedOffset: -2 })
-  soon('sayzhengqiang', 'annual', 1, 1, 'pending', { appliedAt: stamp(addDays(today, -1), '22:15'), reason: 'Bringing my mother to the hospital' })
+  soon('sayzhengqiang', 'annual', 1, 1, 'pending', { appliedAt: stamp(addDays(today, -1), '22:15'), reason: 'Personal' })
   soon('eunice', 'annual', 8, 2, 'pending', { appliedOffset: -1 })
   soon('chloe', 'annual', 27, 3, 'pending', { appliedOffset: -2, reason: 'Year end with family' })
   soon('teokoknian', 'replacement', 5, 1, 'pending', { appliedOffset: -1, reason: 'For working on Deepavali' })
@@ -326,7 +328,7 @@ function makeLeave(people: Person[], today: ISODate): LeaveRequest[] {
     .find((p) => isWorkingDay(p, today, holidaysFor(p.state, today, today, [])))
   if (sick) {
     book.add(sick.id, 'sick', today, today, {
-      status: 'pending', appliedAt: stamp(today, '07:40'), reason: 'Fever since last night', attachment: 'MC Klinik Mediviron.jpg',
+      status: 'pending', appliedAt: stamp(today, '07:40'), reason: 'Medical certificate attached', attachment: 'MC.jpg',
     })
   }
 
@@ -401,8 +403,9 @@ function makeClaims(today: ISODate): Claim[] {
     }
   }
   // The odd clinic visit and delivery parking through the year.
+  // Clinic claims only for the invented leavers, never a real person.
   const clinics: [string, ISODate, number][] = [
-    ['eunice', '2026-03-17', 68], ['an', '2026-05-06', 45], ['quahchuen', '2026-07-21', 92], ['ivvi', '2026-09-08', 110],
+    ['farah-izzati', '2026-02-24', 45], ['jason-wong', '2026-04-14', 68], ['jason-wong', '2026-06-30', 92],
   ]
   for (const [id, date, amount] of clinics) {
     approved(id, 'medical', date, amount, 'Clinic visit', 'kelly', { receipt: 'Clinic receipt.jpg' })
@@ -420,7 +423,7 @@ function makeClaims(today: ISODate): Claim[] {
   waiting('teokoknian', 'parking', -2, 85, 'Staff car park at KLIA T2', { receipt: 'Car park receipt.jpg' })
   waiting('engellahii', 'other', -3, 28, 'Taxi home after a late closing at Imago', { receipt: 'Grab receipt.jpg' })
   waiting('loong', 'parking', -1, 12, 'Parking for a delivery to Sogo 118', { receipt: 'Parking ticket.jpg' })
-  waiting('eunice', 'medical', -4, 68, 'Clinic visit', { receipt: 'Clinic receipt.jpg' })
+  waiting('eunice', 'parking', -4, 12, 'Parking at the bank for the company deposit', { receipt: 'Parking ticket.jpg' })
   waiting('kelly', 'mileage', -1, 162 * MILEAGE_RATE, 'Store visit to Genting Sky Avenue', { km: 162 })
 
   // Approved this morning: paid with this month's pay.
