@@ -31,7 +31,7 @@ export function Notice({
 
 /**
  * What changed, one per line — the same sentences the person saw before
- * saving, Karen sees before approving, and the activity log keeps.
+ * saving, Kelly sees before approving, and the activity log keeps.
  */
 export function ChangeList({ changes, className = '' }: { changes: string[]; className?: string }) {
   return (

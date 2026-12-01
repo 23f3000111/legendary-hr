@@ -7,19 +7,19 @@ import { clockToMin } from '../domain/dates'
 const people = seedPeople('2026-12-01')
 const clientList = people.filter((p) => !p.invented)
 
-describe('the people', () => {
+describe('the people, from the CRM', () => {
   it('has the 40 on the client list, 39 of them employees', () => {
     expect(clientList).toHaveLength(40)
     expect(clientList.filter((p) => p.employee)).toHaveLength(39)
   })
 
-  it('keeps Ian hidden, off payroll and not an employee', () => {
-    const admin = people.find((p) => p.id === 'ian')!
-    expect(admin).toMatchObject({ hidden: true, payroll: false, employee: false, pattern: 'none' })
+  it('keeps Imran hidden, off payroll and not an employee', () => {
+    const imran = people.find((p) => p.id === 'imran')!
+    expect(imran).toMatchObject({ hidden: true, payroll: false, employee: false, pattern: 'none' })
   })
 
   it('leaves the two directors out of the pay run and the clock', () => {
-    for (const id of ['victor', 'daniel']) {
+    for (const id of ['vins', 'davy']) {
       expect(people.find((p) => p.id === id)).toMatchObject({ payroll: false, clocks: false })
     }
   })
@@ -54,8 +54,8 @@ describe('the people', () => {
   })
 
   it('gives the demo password the CRM uses', () => {
-    expect(demoPassword('danielong')).toBe('Start-danie-26')
-    expect(initialsOf('Daniel Ong')).toBe('DO')
+    expect(demoPassword('limdavy28')).toBe('Start-limda-26')
+    expect(initialsOf('Lim Davy')).toBe('LD')
   })
 })
 

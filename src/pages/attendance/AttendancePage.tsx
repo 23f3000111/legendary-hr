@@ -59,7 +59,7 @@ export function AttendancePage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Attendance" meta="Clock ins with a photo at the counter. Overtime counts in half hours once it reaches thirty minutes, and Karen approves it." />
+      <PageHeader title="Attendance" meta="Clock ins with a photo at the counter. Overtime counts in half hours once it reaches thirty minutes, and Kelly approves it." />
       <Tabs
         id="attendance"
         value={tab}

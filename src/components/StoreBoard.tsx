@@ -129,7 +129,7 @@ function StoreDetail({ storeId, ctx, onClose }: { storeId: string | null; ctx: C
       open={!!storeId}
       onClose={onClose}
       title={store.name}
-      subtitle={`${store.town} · ${store.hours.join(' · ')}${store.hoursToConfirm ? ' (to confirm with Daniel)' : ''}`}
+      subtitle={`${store.town} · ${store.hours.join(' · ')}${store.hoursToConfirm ? ' (to confirm with Davy)' : ''}`}
       width="max-w-2xl"
       footer={
         <Link to={`/roster?town=${encodeURIComponent(store.town)}`} onClick={onClose} className={buttonClasses('primary')}>

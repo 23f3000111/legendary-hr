@@ -17,7 +17,7 @@ import { firstName, greeting, RUN_WORD } from '../../lib/labels'
 
 const RUN_SENTENCE = {
   open: 'is still open',
-  submitted: 'is with Daniel for approval',
+  submitted: 'is with Davy for approval',
   approved: 'is approved and ready to pay',
   paid: 'is paid',
 } as const
@@ -46,7 +46,7 @@ export function FinanceHome() {
 
   const checks = [
     { done: incentivesIn === promoters.length, text: `Sales incentives entered for ${incentivesIn} of ${promoters.length} promoters.` },
-    { done: otWaiting === 0, text: otWaiting === 0 ? `${formatMonth(last)}'s overtime is all decided.` : `${otWaiting} people have ${formatMonth(last)} overtime still waiting for Karen.` },
+    { done: otWaiting === 0, text: otWaiting === 0 ? `${formatMonth(last)}'s overtime is all decided.` : `${otWaiting} people have ${formatMonth(last)} overtime still waiting for Kelly.` },
     { done: true, text: unpaid === 0 ? 'Nobody has unpaid leave this month.' : `${unpaid} ${unpaid === 1 ? 'person has' : 'people have'} unpaid leave this month. It comes off by itself.` },
     { done: true, text: partMonth === 0 ? 'Everyone is paid for the whole month.' : `${partMonth} ${partMonth === 1 ? 'person is' : 'people are'} paid for part of the month, joining or leaving.` },
   ]
@@ -113,7 +113,7 @@ export function FinanceHome() {
       </div>
 
       <Panel>
-        <PanelHeader title="Pay runs" meta="Finance sends, Daniel approves, Finance pays." />
+        <PanelHeader title="Pay runs" meta="Finance sends, Davy approves, Finance pays." />
         <Rule />
         <ul className="px-4 sm:px-5">
           {pending.runs.map((r) => (

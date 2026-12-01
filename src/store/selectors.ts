@@ -79,7 +79,7 @@ export function personOf(s: HrState, id: string): Person | undefined {
   return remember(map, 'index', () => new Map(s.people.map((p) => [p.id, p]))).get(id)
 }
 
-/** Everyone a screen should list: not Ian, not people who have left. */
+/** Everyone a screen should list: not Imran, not people who have left. */
 export const activePeople = (s: HrState): Person[] =>
   s.people.filter((p) => !p.hidden && p.status !== 'left')
 
@@ -219,7 +219,7 @@ export function otForRun(s: HrState, personId: string, runMonth: Month, ctx: Ctx
 
 export const runOf = (s: HrState, month: Month): PayRun | undefined => s.runs.find((r) => r.month === month)
 
-/** A month whose pay run has gone to Daniel or beyond: its records no longer change. */
+/** A month whose pay run has gone to Davy or beyond: its records no longer change. */
 export const monthLocked = (s: HrState, month: Month): boolean => {
   const run = runOf(s, month)
   return !!run && run.status !== 'open'
@@ -228,7 +228,7 @@ export const monthLocked = (s: HrState, month: Month): boolean => {
 /**
  * A day's attendance feeds the next month's pay run (overtime and rest days
  * are paid a month behind), so it stays open to corrections until that run
- * has gone to Daniel.
+ * has gone to Davy.
  */
 export const attendanceLocked = (s: HrState, date: ISODate): boolean => monthLocked(s, addMonths(monthOf(date), 1))
 

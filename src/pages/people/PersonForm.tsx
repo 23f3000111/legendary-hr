@@ -125,7 +125,7 @@ export function PersonForm({ onDone }: { onDone: (id: string | null) => void }) 
       </div>
       {username && (
         <Notice icon="lock">
-          Username <b>{username}</b> for the HR app and the CRM. Ian sets up both from the joining checklist.
+          Username <b>{username}</b> for the HR app and the CRM. Imran sets up both from the joining checklist.
         </Notice>
       )}
       <div className="flex justify-end gap-2 pt-1">

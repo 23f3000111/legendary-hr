@@ -19,7 +19,7 @@ import { addDays, DAYS_LONG, formatDay, weekday } from '../../domain/dates'
 import { shiftOf, storeById, storesInTown, TOWNS } from '../../data/stores'
 import { firstName, greeting } from '../../lib/labels'
 
-/** Karen's screen: what is uncovered, who is not in, and what waits for her. */
+/** Kelly's screen: what is uncovered, who is not in, and what waits for Kelly. */
 export function OpsHome() {
   const me = useMe()!
   const ctx = useCtx()

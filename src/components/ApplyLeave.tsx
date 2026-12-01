@@ -131,7 +131,7 @@ export function ApplyLeave({ person, ctx, open, onClose }: { person: Person; ctx
         )}
         {gaps.length > 0 && (
           <Notice tone="warn" icon="store">
-            {gaps.slice(0, 2).join(' and ')} would be short. Karen arranges cover when approving.
+            {gaps.slice(0, 2).join(' and ')} would be short. Kelly arranges cover when approving.
           </Notice>
         )}
       </div>

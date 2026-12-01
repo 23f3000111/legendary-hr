@@ -71,7 +71,7 @@ describe('the generated roster', () => {
 })
 
 describe("a person's day", () => {
-  const kwan = byId('ryanteo')
+  const kwan = byId('leekwansern')
   const date = '2026-12-02'
   const base = baseTown('Kuala Lumpur', date, people, {})
 
@@ -96,7 +96,7 @@ describe("a person's day", () => {
   })
 
   it("marks a shift on the person's own rest day", () => {
-    const tuesday = '2026-12-01' // Ryan Teo rests on Tuesdays
+    const tuesday = '2026-12-01' // Lee Kwan Sern rests on Tuesdays
     const cell = cellFor({
       person: kwan,
       date: tuesday,
@@ -107,11 +107,11 @@ describe("a person's day", () => {
   })
 
   it('gives head office the day off on a public holiday in its state, by name', () => {
-    const serene = byId('serene')
-    const cell = cellFor({ person: serene, date: '2026-12-11', base: null, holiday: holidayOn('SGR', '2026-12-11', []) })
+    const siew = byId('siew-fang')
+    const cell = cellFor({ person: siew, date: '2026-12-11', base: null, holiday: holidayOn('SGR', '2026-12-11', []) })
     expect(cell).toEqual({ kind: 'off', reason: 'holiday', holiday: "Sultan of Selangor's Birthday" })
-    expect(cellFor({ person: serene, date: '2026-12-12', base: null })).toEqual({ kind: 'off', reason: 'weekend' })
-    expect(cellFor({ person: serene, date: '2026-12-14', base: null }).kind).toBe('office')
+    expect(cellFor({ person: siew, date: '2026-12-12', base: null })).toEqual({ kind: 'off', reason: 'weekend' })
+    expect(cellFor({ person: siew, date: '2026-12-14', base: null }).kind).toBe('office')
   })
 
   it('is nothing before someone joins', () => {
@@ -131,7 +131,7 @@ describe('coverage and issues', () => {
   })
 
   it('shows the gap left when someone is moved away', () => {
-    const kwan = byId('ryanteo')
+    const kwan = byId('leekwansern')
     const from = base.get(kwan.id)
     const moved = cellFor({ person: kwan, date, base, edit: { kind: 'rest' } })
     const cov = coverage('Kuala Lumpur', date, cells({ [kwan.id]: moved }), {})

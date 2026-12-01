@@ -1,7 +1,7 @@
 /**
  * The roster.
  *
- * A town's roster is generated from its people and its stores, then Karen's
+ * A town's roster is generated from its people and its stores, then Kelly's
  * edits and approved leave are laid over it. Generated, not stored: any day
  * can be worked out on its own, so the demo is right whatever day it is
  * opened on, and the pay run and the roster page read the same thing.
@@ -184,7 +184,7 @@ export interface RosterIssue {
   text: string
 }
 
-/** What Karen should look at in a town's week. */
+/** What Kelly should look at in a town's week. */
 export function weekIssues(
   town: Town,
   monday: ISODate,

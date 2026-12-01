@@ -2,12 +2,12 @@
  * Who may do what, from the client's hierarchy chart and the HR decisions of
  * 1 December 2026.
  *
- *   Victor ......... sees everything, pay included; changes nothing
- *   Daniel ......... everything; approves pay runs; covers Karen
- *   Clara ........ people, documents, onboarding, notices, training, settings
- *   Karen ........ rosters, attendance, approvals; never others' pay
+ *   Vins ......... sees everything, pay included; changes nothing
+ *   Davy ......... everything; approves pay runs; covers Kelly
+ *   Chloe ........ people, documents, onboarding, notices, training, settings
+ *   Kelly ........ rosters, attendance, approvals; never others' pay
  *   Finance ...... pay runs and paying claims
- *   Ian ........ logins and settings; reads the activity log; never pay
+ *   Imran ........ logins and settings; reads the activity log; never pay
  *   Everyone ..... their own clock, leave, claims and payslips
  */
 import type { ISODate, Person, Role } from './types'
@@ -87,7 +87,7 @@ export function primaryApprover(person: Person, people: Person[]): Person | null
   }
 }
 
-/** Who decides this person's requests on `date`: Daniel covers while Karen is away. */
+/** Who decides this person's requests on `date`: Davy covers while Kelly is away. */
 export function approverFor(
   person: Person,
   people: Person[],

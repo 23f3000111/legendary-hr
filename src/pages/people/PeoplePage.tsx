@@ -57,23 +57,23 @@ function OrgChart({ people }: { people: Person[] }) {
     </div>
   )
   const line = <div className="mx-auto h-5 w-px bg-line-strong" />
-  const founder = by('director')[0]
-  const md = by('md')[0]
-  const pa = by('pa')[0]
-  const ops = by('ops')[0]
+  const vins = by('director')[0]
+  const davy = by('md')[0]
+  const chloe = by('pa')[0]
+  const kelly = by('ops')[0]
   const promoters = by('promoter')
   return (
     <div className="scroll-x">
       <div className="mx-auto min-w-[720px] max-w-4xl py-2">
-        <div className="mx-auto w-64">{founder && <Card p={founder} note="Director (Founder) · sees all, edits nothing" />}</div>
+        <div className="mx-auto w-64">{vins && <Card p={vins} note="Director (Founder) · sees all, edits nothing" />}</div>
         {line}
         <div className="relative mx-auto grid w-full grid-cols-[1fr_256px_1fr] items-center gap-4">
-          <div className="justify-self-end">{pa && <Card p={pa} note="PA to the Managing Director" />}</div>
-          <div>{md && <Card p={md} note="Managing Director · approves" />}</div>
+          <div className="justify-self-end">{chloe && <Card p={chloe} note="PA to the Managing Director" />}</div>
+          <div>{davy && <Card p={davy} note="Managing Director · approves" />}</div>
           <div />
         </div>
         {line}
-        <div className="mx-auto w-64">{ops && <Card p={ops} note="Operational Manager · approves" />}</div>
+        <div className="mx-auto w-64">{kelly && <Card p={kelly} note="Operational Manager · approves" />}</div>
         {line}
         <div className="grid grid-cols-2 gap-4">
           <Box title="Finance" list={by('finance')} />
@@ -233,7 +233,7 @@ export function PeoplePage() {
         </Panel>
       )}
 
-      <Modal open={adding} onClose={() => setParams({})} title="Add a person" subtitle="They get a joining checklist, and Ian sets up their logins." width="max-w-xl">
+      <Modal open={adding} onClose={() => setParams({})} title="Add a person" subtitle="They get a joining checklist, and Imran sets up their logins." width="max-w-xl">
         {adding && <PersonForm onDone={(id) => { setParams({}); if (id) navigate(`/people/${id}`) }} />}
       </Modal>
     </div>

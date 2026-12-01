@@ -55,7 +55,7 @@ export function LeavePage() {
 
       {tab === 'waiting' && (
         <Panel>
-          <PanelHeader title="Waiting for a decision" meta="Karen decides the promoters, the warehouse and Finance; Daniel decides Karen and Clara, and covers for Karen when Karen is away." />
+          <PanelHeader title="Waiting for a decision" meta="Kelly decides the promoters, the warehouse and Finance; Davy decides Kelly and Chloe, and covers for Kelly when Kelly is away." />
           <Rule />
           <ul className="px-4 sm:px-5">
             {pending.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing waiting.</li>}

@@ -104,7 +104,7 @@ export function simulate(person: Person, date: ISODate, plan: Plan, today: ISODa
       out = undefined
     } else {
       out = plan.end
-      fixedBy = 'karen'
+      fixedBy = 'kelly'
     }
   }
 

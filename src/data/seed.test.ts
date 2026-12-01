@@ -12,9 +12,9 @@ describe('the sample made on 1 December 2026', () => {
     expect(JSON.stringify(makeSample('2026-12-01'))).toBe(JSON.stringify(s))
   })
 
-  it('has January to October paid, November with Daniel, December open', () => {
+  it('has January to October paid, November with Davy, December open', () => {
     for (let m = 1; m <= 10; m++) expect(run(`2026-${String(m).padStart(2, '0')}`).status).toBe('paid')
-    expect(run('2026-11')).toMatchObject({ status: 'submitted', submittedBy: 'serene' })
+    expect(run('2026-11')).toMatchObject({ status: 'submitted', submittedBy: 'siew-fang' })
     expect(run('2026-12').status).toBe('open')
   })
 
@@ -25,8 +25,8 @@ describe('the sample made on 1 December 2026', () => {
 
   it('pays nobody who is not on the payroll', () => {
     const paid = new Set(s.runs.flatMap((r) => r.lines.map((l) => l.personId)))
-    for (const id of ['victor', 'daniel', 'ian']) expect(paid.has(id)).toBe(false)
-    expect(paid.has('karen')).toBe(true)
+    for (const id of ['vins', 'davy', 'imran']) expect(paid.has(id)).toBe(false)
+    expect(paid.has('kelly')).toBe(true)
   })
 
   it('reconciles every line to the sen', () => {
@@ -37,7 +37,7 @@ describe('the sample made on 1 December 2026', () => {
 
   it('carries the year to date from month to month', () => {
     const months = s.runs.filter((r) => r.month <= '2026-10')
-    const lines = months.flatMap((r) => r.lines.filter((l) => l.personId === 'ryanteo'))
+    const lines = months.flatMap((r) => r.lines.filter((l) => l.personId === 'leekwansern'))
     const october = lines.find((l) => l.month === '2026-10')!
     expect(october.ytd.gross).toBe(round2(lines.reduce((a, l) => a + l.gross, 0)))
     expect(october.ytd.pcb).toBe(round2(lines.reduce((a, l) => a + l.pcb, 0)))

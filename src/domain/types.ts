@@ -36,7 +36,7 @@ export type Department = 'Leadership' | 'Finance' | 'Warehouse' | 'Stores' | 'IT
 /**
  * How someone's working week is shaped. `roster`: six shifts a week on the
  * counters, rest day by roster. `office` and `warehouse`: Monday to Friday.
- * `none`: not an employee (Ian).
+ * `none`: not an employee (Imran).
  */
 export type WorkPattern = 'office' | 'warehouse' | 'roster' | 'none'
 
@@ -65,11 +65,11 @@ export interface Person {
   clocks: boolean
   /** In the monthly pay run. Directors are paid fees separately. */
   payroll: boolean
-  /** False for Ian, who has a login and nothing else. */
+  /** False for Imran, who has a login and nothing else. */
   employee: boolean
-  /** Hidden from everyone else's lists (Ian, as in the CRM). */
+  /** Hidden from everyone else's lists (Imran, as in the CRM). */
   hidden?: boolean
-  /** One of the joiners or leavers made up for those screens. */
+  /** Not on the client's list: made up for the demo (joiners, leavers). */
   invented?: boolean
   status: PersonStatus
   joinedOn: ISODate
@@ -182,7 +182,7 @@ export interface Slot {
   support?: boolean
 }
 
-/** What Karen changed on one person's day. Replaces the generated roster. */
+/** What Kelly changed on one person's day. Replaces the generated roster. */
 export type RosterEdit = { kind: 'shift'; storeId: string; shift: string } | { kind: 'rest' }
 
 export type RosterCell =
@@ -378,7 +378,7 @@ export interface Announcement {
 }
 
 export type JourneyKind = 'joining' | 'leaving'
-export type TaskOwner = 'clara' | 'karen' | 'finance' | 'ian'
+export type TaskOwner = 'chloe' | 'kelly' | 'finance' | 'imran'
 
 export interface JourneyTask {
   id: string

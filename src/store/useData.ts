@@ -231,7 +231,7 @@ export const useData = create<DataState>()(
           const target = personOf(get(), personId)
           if (!target) return no('That person is not on record.')
           if (!canApprove(actor, target, get().people, away, todayMY())) return no(`Only ${target.name}'s approver can correct this day.`)
-          if (attendanceLocked(get(), date)) return no(`The pay run that pays for ${formatDate(date)} has gone to Daniel. This day can no longer change.`)
+          if (attendanceLocked(get(), date)) return no(`The pay run that pays for ${formatDate(date)} has gone to Davy. This day can no longer change.`)
           if (!inClock && !outClock) return no('Give a clock in or a clock out time.')
           const key = `${personId}|${date}`
           const edit: AttendanceEdit = {
@@ -256,7 +256,7 @@ export const useData = create<DataState>()(
           const target = personOf(get(), personId)
           if (!target) return no('That person is not on record.')
           if (!canApprove(actor, target, get().people, away, todayMY())) return no(`Only ${target.name}'s approver can decide this overtime.`)
-          if (attendanceLocked(get(), date)) return no('The pay run that pays this overtime has already gone to Daniel.')
+          if (attendanceLocked(get(), date)) return no('The pay run that pays this overtime has already gone to Davy.')
           const day = dayOf(get(), personId, date, ctxFor(actor.id))
           if (!day || day.otMin === 0) return no('There is no overtime on that day.')
           const key = `${personId}|${date}`
@@ -282,7 +282,7 @@ export const useData = create<DataState>()(
         setCell: (personId, date, edit) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).manageRoster) return no('Only Karen and Daniel change the roster.')
+          if (!can(actor.role).manageRoster) return no('Only Kelly and Davy change the roster.')
           if (date < todayMY()) return no('Past days cannot be changed on the roster. Correct the attendance instead.')
           const target = personOf(get(), personId)
           if (!target || target.pattern !== 'roster') return no('Only promoters are on the roster.')
@@ -307,7 +307,7 @@ export const useData = create<DataState>()(
         publishWeek: (town, monday) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).manageRoster) return no('Only Karen and Daniel publish the roster.')
+          if (!can(actor.role).manageRoster) return no('Only Kelly and Davy publish the roster.')
           const team = townTeam(get(), town, monday)
           commit(
             { published: { ...get().published, [`${town}|${monday}`]: { by: actor.id, at: nowStamp() } } },
@@ -320,7 +320,7 @@ export const useData = create<DataState>()(
         copyWeek: (town, from, to) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).manageRoster) return no('Only Karen and Daniel change the roster.')
+          if (!can(actor.role).manageRoster) return no('Only Kelly and Davy change the roster.')
           if (to < weekStart(todayMY())) return no('Copy into this week or a later one.')
           const edits = { ...get().rosterEdits }
           for (const p of townTeam(get(), town, to)) {
@@ -514,7 +514,7 @@ export const useData = create<DataState>()(
         setPayInput: (month, personId, input) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).runPayroll) return no('Only Finance and Daniel enter pay.')
+          if (!can(actor.role).runPayroll) return no('Only Finance and Davy enter pay.')
           const run = runOf(get(), month)
           if (!run || run.status !== 'open') return no(`${formatMonth(month)}'s pay run is not open.`)
           if (input.incentive < 0 || input.otherDeduction < 0) return no('Amounts cannot be below zero.')
@@ -529,7 +529,7 @@ export const useData = create<DataState>()(
         submitRun: (month) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).runPayroll) return no('Only Finance and Daniel send a pay run.')
+          if (!can(actor.role).runPayroll) return no('Only Finance and Davy send a pay run.')
           const run = runOf(get(), month)
           if (!run || run.status !== 'open') return no(`${formatMonth(month)}'s pay run is not open.`)
           const today = todayMY()
@@ -546,7 +546,7 @@ export const useData = create<DataState>()(
           const approvers = get().people.filter((p) => can(p.role).approvePayroll && p.id !== actor.id)
           commit(
             { runs },
-            { category: 'payroll', text: `Sent ${formatMonth(month)}'s pay run to Daniel.` },
+            { category: 'payroll', text: `Sent ${formatMonth(month)}'s pay run to Davy.` },
             approvers.map((p) => ({ personId: p.id, text: `${actor.name} sent ${formatMonth(month)}'s pay run for your approval.`, link: `/payroll/${month}` })),
           )
           return ok
@@ -555,7 +555,7 @@ export const useData = create<DataState>()(
         approveRun: (month) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).approvePayroll) return no('Only Daniel approves a pay run.')
+          if (!can(actor.role).approvePayroll) return no('Only Davy approves a pay run.')
           const run = runOf(get(), month)
           if (!run || run.status !== 'submitted') return no(`${formatMonth(month)}'s pay run is not waiting for approval.`)
           commit(
@@ -569,7 +569,7 @@ export const useData = create<DataState>()(
         returnRun: (month, note) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).approvePayroll) return no('Only Daniel sends a pay run back.')
+          if (!can(actor.role).approvePayroll) return no('Only Davy sends a pay run back.')
           const run = runOf(get(), month)
           if (!run || run.status !== 'submitted') return no(`${formatMonth(month)}'s pay run is not waiting for approval.`)
           if (!note.trim()) return no('Say what needs looking at.')
@@ -588,7 +588,7 @@ export const useData = create<DataState>()(
         markPaid: (month) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).runPayroll) return no('Only Finance and Daniel mark a pay run paid.')
+          if (!can(actor.role).runPayroll) return no('Only Finance and Davy mark a pay run paid.')
           const run = runOf(get(), month)
           if (!run || run.status !== 'approved') return no(`${formatMonth(month)}'s pay run is not approved yet.`)
           commit(
@@ -606,7 +606,7 @@ export const useData = create<DataState>()(
         savePerson: (person, pay) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).managePeople) return no('Only Clara and Daniel change people’s records.')
+          if (!can(actor.role).managePeople) return no('Only Chloe and Davy change people’s records.')
           if (!person.name.trim()) return no('Give the person’s name.')
           const exists = get().people.some((p) => p.id === person.id)
           const clash = get().people.some((p) => p.id !== person.id && p.username === person.username)
@@ -641,7 +641,7 @@ export const useData = create<DataState>()(
         setPay: (personId, comp) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).managePeople || !can(actor.role).seePay) return no('Only Clara and Daniel change pay.')
+          if (!can(actor.role).managePeople || !can(actor.role).seePay) return no('Only Chloe and Davy change pay.')
           if (comp.basic < 1700) return no('Basic pay cannot be under the RM1,700 minimum wage.')
           commit(
             { comp: [...get().comp, { ...comp, personId }] },
@@ -653,7 +653,7 @@ export const useData = create<DataState>()(
         startJourney: (personId, kind, dueOn) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).managePeople) return no('Only Clara and Daniel start this.')
+          if (!can(actor.role).managePeople) return no('Only Chloe and Davy start this.')
           const person = personOf(get(), personId)
           if (!person) return no('That person is not on record.')
           if (get().journeys.some((j) => j.personId === personId && j.kind === kind && !j.closedAt)) {
@@ -682,10 +682,10 @@ export const useData = create<DataState>()(
           if (!journey || !task) return no('That task is not on record.')
           const mayTick =
             actor.role === 'md' ||
-            (task.owner === 'clara' && actor.role === 'pa') ||
-            (task.owner === 'karen' && actor.role === 'ops') ||
+            (task.owner === 'chloe' && actor.role === 'pa') ||
+            (task.owner === 'kelly' && actor.role === 'ops') ||
             (task.owner === 'finance' && actor.role === 'finance') ||
-            (task.owner === 'ian' && (actor.role === 'it' || actor.role === 'pa'))
+            (task.owner === 'imran' && (actor.role === 'it' || actor.role === 'pa'))
           if (!mayTick) return no('This task belongs to someone else.')
           const tasks = journey.tasks.map((t) =>
             t.id === taskId ? (t.doneAt ? { id: t.id, label: t.label, owner: t.owner } : { ...t, doneBy: actor.id, doneAt: nowStamp() }) : t,
@@ -702,7 +702,7 @@ export const useData = create<DataState>()(
         post: (input) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).post) return no('Only Daniel, Karen and Clara post notices.')
+          if (!can(actor.role).post) return no('Only Davy, Kelly and Chloe post notices.')
           if (!input.title.trim() || !input.body.trim()) return no('Give the notice a title and some words.')
           const a: Announcement = { id: newId('A'), title: input.title.trim(), body: input.body.trim(), authorId: actor.id, postedAt: nowStamp(), audience: input.audience, pinned: input.pinned }
           const audience = get().people.filter((p) =>
@@ -728,7 +728,7 @@ export const useData = create<DataState>()(
         addDocument: (doc) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).managePeople && doc.personId !== actor.id) return no('Only Clara and Daniel add papers to someone’s record.')
+          if (!can(actor.role).managePeople && doc.personId !== actor.id) return no('Only Chloe and Davy add papers to someone’s record.')
           if (!doc.name.trim()) return no('Give the document a name.')
           const record: DocumentRecord = { ...doc, id: newId('D'), addedAt: nowStamp(), addedBy: actor.id }
           commit(
@@ -741,7 +741,7 @@ export const useData = create<DataState>()(
         markAttended: (sessionId, personId, attended) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).managePeople) return no('Only Clara and Daniel keep training records.')
+          if (!can(actor.role).managePeople) return no('Only Chloe and Davy keep training records.')
           const session = get().training.find((t) => t.id === sessionId)
           if (!session) return no('That session is not on record.')
           const list = attended ? [...new Set([...session.attended, personId])] : session.attended.filter((x) => x !== personId)
@@ -762,7 +762,7 @@ export const useData = create<DataState>()(
         saveSettings: (patch, what) => {
           const actor = editable()
           if (isResult(actor)) return actor
-          if (!can(actor.role).manageSettings) return no('Only Daniel, Clara and Ian change settings.')
+          if (!can(actor.role).manageSettings) return no('Only Davy, Chloe and Imran change settings.')
           commit({ settings: { ...get().settings, ...patch } }, { category: 'settings', text: `Changed the settings: ${what}.` })
           return ok
         },

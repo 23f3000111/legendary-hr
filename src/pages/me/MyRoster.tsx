@@ -23,7 +23,7 @@ export function cellWords(cell: RosterCell): { title: string; detail: string; to
     case 'rest':
       return { title: 'Rest day', detail: '', tone: 'rest' }
     case 'leave':
-      return { title: LEAVE_TYPES[cell.type].label, detail: cell.pending ? 'MC with Karen' : '', tone: 'leave' }
+      return { title: LEAVE_TYPES[cell.type].label, detail: cell.pending ? 'MC with Kelly' : '', tone: 'leave' }
     case 'office':
       return { title: 'Office', detail: `${formatClock(cell.start)} to ${formatClock(cell.end)}`, tone: 'shift' }
     case 'off':
@@ -45,7 +45,7 @@ export function WeekStrip({ person, monday, ctx }: { person: Person; monday: str
   const s = useData()
   const town = person.town
   if (town && !isPublished(s, town, monday)) {
-    return <p className="text-[12.5px] text-ink-3">Karen has not published this week yet. It appears here once it is out.</p>
+    return <p className="text-[12.5px] text-ink-3">Kelly has not published this week yet. It appears here once it is out.</p>
   }
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -73,7 +73,7 @@ export function MyRoster() {
   const weeks = [monday, addDays(monday, 7), addDays(monday, 14)]
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <PageHeader title="My roster" meta={`Your shifts at the ${me.town} counters. Karen publishes each week, and any change after that comes to your messages.`} />
+      <PageHeader title="My roster" meta={`Your shifts at the ${me.town} counters. Kelly publishes each week, and any change after that comes to your messages.`} />
       {weeks.map((w, i) => (
         <Panel key={w}>
           <PanelHeader

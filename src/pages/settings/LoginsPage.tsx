@@ -25,9 +25,9 @@ export function LoginsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <PageHeader title="Logins" meta="A login opens on the person's first day and closes the day after they leave." />
+      <PageHeader title="Logins" meta="Usernames match the CRM. A login opens on the person's first day and closes the day after they leave." />
       <Notice icon="info">
-        This demo has no server, so nobody's password is stored. Every demo login uses one rule: Start-, the first five letters of the username, and -26.
+        This demo has no server, so nobody's password is stored. Every demo login uses the CRM's demo rule: Start-, the first five letters of the username, and -26.
       </Notice>
       <Panel>
         <div className="border-b border-line px-4 py-3 sm:px-5">

@@ -5,7 +5,7 @@
  * Only main stores have Legendary's own promoters. Dealers and consignment
  * partners staff their own counters, so they are not in HR at all.
  *
- * Shift times are this demo's proposal for Daniel to confirm: each spans 8.5
+ * Shift times are this demo's proposal for Davy to confirm: each spans 8.5
  * hours with an hour's unpaid break, 7.5 paid, six days a week, which is the
  * Employment Act's 45 hour week.
  */

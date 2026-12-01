@@ -1,11 +1,12 @@
 # Legendary · People & HR
 
-An HR system for a Malaysian perfume retailer with a head office and counters in six towns:
-rosters, attendance with a selfie clock in, leave by the Employment Act, claims, and payroll with
-EPF, SOCSO, EIS, PCB and HRDF worked out.
+An HR system for Legendary, a Malaysian perfume house with a head office and counters in six
+towns: rosters, attendance with a selfie clock in, leave by the Employment Act, claims, and payroll
+with EPF, SOCSO, EIS, PCB and HRDF worked out.
 
 It is a **working demo**: every role and every screen works, on sample data kept in your browser.
-Nothing is sent anywhere. **Every person and figure in it is invented.**
+Nothing is sent anywhere. The people's names, usernames, roles and towns are Legendary's own;
+**every salary, IC number, birthday, leave balance and claim is invented sample data.**
 
 **Live demo:** https://23f3000111.github.io/legendary-hr/
 
@@ -19,21 +20,21 @@ npm run build    # type check and production build into dist/
 ## Signing in
 
 The sign-in screen lists everyone, one tap each. Each password is `Start-` + the first five letters
-of the username + `-26` (so `danielong` is `Start-danie-26`).
+of the username + `-26` (so `limdavy28` is `Start-limda-26`).
 
 | Who | Lands on | What they do |
 |---|---|---|
-| **Daniel Ong** (Managing Director) | Home | Who is at which counter right now, the pay run to approve, requests from his team leads |
-| **Victor Lau** (Founder) | Home | Everything, view only: no button anywhere |
-| **Karen Yap** (Operations) | Home | Shifts with nobody on them, overtime and missing clock outs, leave and claims for the counters, the warehouse and Finance |
-| **Clara Teh** (PA, HR) | Home | Joiners and leavers, probation, airport passes, notices, training |
-| **Serene Koh, Nadia Rahim, Joanne Leong** (Finance) | Home | Pay runs, what the next one still needs, statutory payments due on the 15th |
-| **Ian Wong** (IT) | Home | Logins to open or close, the activity log |
+| **Lim Davy** (Managing Director) | Home | Who is at which counter right now, the pay run to approve, requests from Kelly and Chloe |
+| **Vins Lim** (Director and Founder) | Home | Everything, view only: no button anywhere |
+| **Kelly Tew** (Operational Manager) | Home | Shifts with nobody on them, overtime and missing clock outs, leave and claims for the counters, the warehouse and Finance |
+| **Chloe Chock** (PA to the MD, HR) | Home | Joiners and leavers, probation, airport passes, notices, training |
+| **Siew Fang, Ivvi Chin, Eunice Lim** (Finance) | Home | Pay runs, what the next one still needs, statutory payments due on the 15th |
+| **Imran** (IT) | Home | Logins to open or close, the activity log |
 | **Promoters and the warehouse** | Today | Clock in with a selfie, this week's shifts, leave left, claims, payslips |
 
-A five-minute walk: as Daniel, approve last month's pay run. As Karen, fill the counter left short
-by someone who reported sick this morning. As a promoter, clock in. As Serene, mark the run paid,
-then open a payslip.
+A five-minute walk: as Davy, approve last month's pay run. As Kelly, fill the counter left short
+by someone who reported sick this morning. As a promoter, clock in. As Siew Fang, mark the run
+paid, then open a payslip.
 
 ## What is in it
 

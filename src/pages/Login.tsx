@@ -68,7 +68,7 @@ export function Login() {
         }}
       >
         <h1 className="text-center font-display text-[18px] font-semibold text-ink">Sign in</h1>
-        <p className="mt-1 text-center text-[12.5px] text-ink-2">With the username you were given.</p>
+        <p className="mt-1 text-center text-[12.5px] text-ink-2">With the same username you use for the CRM.</p>
         <div className="mt-5 space-y-3.5">
           <Field label="Username">
             <TextInput value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" />
@@ -112,7 +112,7 @@ export function Login() {
             <p className="mb-4 text-[12.5px] leading-relaxed text-ink-2">
               Tap anyone to see the system as they would. The password for each is{' '}
               <span className="readout text-ink">Start-</span> and the first five letters of the username, then{' '}
-              <span className="readout text-ink">-26</span>.
+              <span className="readout text-ink">-26</span>, as in the CRM.
             </p>
             <div className="space-y-4">
               {groups.map((g) =>
@@ -143,7 +143,8 @@ export function Login() {
           </div>
         )}
         <p className="mt-5 text-center text-[11.5px] leading-relaxed text-ink-3">
-          Every person and figure here is invented sample data, kept in this browser.
+          Every figure here is sample data kept in this browser. Names and roles come from the CRM; salaries, IC numbers,
+          birthdays and leave are invented.
         </p>
       </div>
     </div>

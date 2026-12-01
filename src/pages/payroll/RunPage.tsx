@@ -134,8 +134,8 @@ export function RunPage() {
               </Button>
             )}
             {run.status === 'open' && can.runPayroll && can.canEdit && (
-              <Button variant="primary" icon="send" disabled={!over} onClick={() => act(s.submitRun(month), `${formatMonth(month)} sent to Daniel.`)}>
-                Send to Daniel
+              <Button variant="primary" icon="send" disabled={!over} onClick={() => act(s.submitRun(month), `${formatMonth(month)} sent to Davy.`)}>
+                Send to Davy
               </Button>
             )}
             {run.status === 'submitted' && can.approvePayroll && can.canEdit && (
@@ -169,7 +169,7 @@ export function RunPage() {
       )}
       {waitingOt.length > 0 && (
         <Notice tone="warn" icon="clock">
-          {waitingOt.length} {waitingOt.length === 1 ? 'person has' : 'people have'} overtime from last month still waiting for Karen. Only approved overtime is paid.
+          {waitingOt.length} {waitingOt.length === 1 ? 'person has' : 'people have'} overtime from last month still waiting for Kelly. Only approved overtime is paid.
         </Notice>
       )}
       {run.submittedBy && (

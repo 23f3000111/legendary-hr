@@ -248,7 +248,7 @@ export function RunDecision({ run, ctx }: { run: PayRun; ctx: Ctx }) {
       ? `Sent by ${who} on ${formatStamp(run.submittedAt!)}`
       : run.status === 'approved'
         ? 'Approved. Ready to pay.'
-        : 'The month is over. Ready to send to Daniel.'
+        : 'The month is over. Ready to send to Davy.'
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 py-3 last:border-0">
       <div className="flex min-w-0 items-center gap-2.5">

@@ -97,7 +97,7 @@ function makeComp(people: Person[]): Compensation[] {
         fixed = 300
         travel = 500
         break
-      default: // Clara
+      default: // Chloe
         start = 3800
         now = 4600
         fixed = 250
@@ -141,15 +141,15 @@ function closedRun(month: Month, status: RunStatus, today: ISODate, lines: PayRu
     status,
     payDate: payDay(month),
     lines,
-    submittedBy: 'serene',
+    submittedBy: 'siew-fang',
     submittedAt: stamp(submittedOn, '09:10'),
   }
   if (status === 'approved' || status === 'paid') {
-    run.approvedBy = 'daniel'
+    run.approvedBy = 'davy'
     run.approvedAt = stamp(`${next}-04`, '15:20')
   }
   if (status === 'paid') {
-    run.paidBy = 'serene'
+    run.paidBy = 'siew-fang'
     run.paidAt = stamp(payDay(month), '09:00')
   }
   return run
@@ -158,7 +158,7 @@ function closedRun(month: Month, status: RunStatus, today: ISODate, lines: PayRu
 // ── Leave ──────────────────────────────────────────────────────────────────
 
 const approverIdOf = (p: Person): string =>
-  p.role === 'ops' || p.role === 'pa' || p.role === 'md' ? 'daniel' : 'karen'
+  p.role === 'ops' || p.role === 'pa' || p.role === 'md' ? 'davy' : 'kelly'
 
 const REASONS: Partial<Record<LeaveType, string[]>> = {
   annual: ['Family trip', 'Visiting my parents', 'Rest', 'A wedding in the family', 'Moving house', 'Holiday'],
@@ -257,7 +257,7 @@ class LeaveBook {
     const sick = type === 'sick' || type === 'hospital'
     const applied = sick ? stamp(from, '07:45') : stamp(addDays(from, -between(`${p.id}|${from}|lead`, 6, 21)), '21:10')
     const decided = sick ? stamp(from, '10:20') : stamp(addDays(from, -between(`${p.id}|${from}|dec`, 2, 5)), '09:35')
-    const by = p.role === 'md' ? 'daniel' : approverIdOf(p)
+    const by = p.role === 'md' ? 'davy' : approverIdOf(p)
     return this.add(p.id, type, from, to, { status: 'approved', appliedAt: applied, decidedAt: decided, decidedBy: by, ...extra })
   }
 }
@@ -288,12 +288,12 @@ function makeLeave(people: Person[], today: ISODate): LeaveRequest[] {
 
   // A few that make the pay runs and balances interesting.
   const P = (id: string) => byId.get(id)!
-  book.past(P('kavithanair'), 'hospital', '2026-06-15', 3, { reason: 'Appendix operation', attachment: 'Discharge note.pdf' })
-  book.past(P('wendytan'), 'compassionate', '2026-08-10', 2, { reason: 'Loss of my grandmother' })
-  book.past(P('kennethlee'), 'unpaid', '2026-11-10', 2, { reason: 'Annual leave used up; family matter' })
-  book.past(P('felicialoh'), 'unpaid', '2026-10-13', 1, { reason: 'Personal' })
-  book.past(P('amirahzain'), 'replacement', '2026-11-04', 1, { reason: 'For working on Deepavali' })
-  book.past(P('jaredlim'), 'replacement', '2026-09-23', 1, { reason: 'For working on Malaysia Day' })
+  book.past(P('eddielee'), 'hospital', '2026-06-15', 3, { reason: 'Appendix operation', attachment: 'Discharge note.pdf' })
+  book.past(P('gohmeeling'), 'compassionate', '2026-08-10', 2, { reason: 'Loss of my grandmother' })
+  book.past(P('tangwinnie'), 'unpaid', '2026-11-10', 2, { reason: 'Annual leave used up; family matter' })
+  book.past(P('yapboonming'), 'unpaid', '2026-10-13', 1, { reason: 'Personal' })
+  book.past(P('lookpohlei'), 'replacement', '2026-11-04', 1, { reason: 'For working on Deepavali' })
+  book.past(P('teokoknian'), 'replacement', '2026-09-23', 1, { reason: 'For working on Malaysia Day' })
 
   // This week and the weeks ahead.
   const soon = (id: string, type: LeaveType, offset: number, days: number, status: LeaveRequest['status'], extra: {
@@ -309,19 +309,19 @@ function makeLeave(people: Person[], today: ISODate): LeaveRequest[] {
     return book.add(id, type, from, to, { status, appliedAt, reason: extra.reason, attachment: extra.attachment, ...decided })
   }
 
-  soon('aishahkamal', 'annual', 0, 2, 'approved', { appliedOffset: -14, decidedAt: stamp(addDays(today, -12), '10:05'), reason: 'Family trip to Penang' })
-  soon('sarahlim', 'annual', 2, 2, 'approved', { appliedOffset: -9, reason: 'Sister’s wedding in Ipoh' })
-  soon('faizalhamid', 'annual', 7, 1, 'approved', { appliedOffset: -6, decidedAt: stamp(addDays(today, -4), '11:30') })
-  soon('karen', 'annual', 20, 3, 'approved', { appliedOffset: -12, decidedAt: stamp(addDays(today, -10), '18:10'), reason: 'Year end break' })
-  soon('cherylng', 'annual', 23, 3, 'pending', { appliedOffset: -1 })
-  soon('rachelsee', 'annual', 30, 3, 'pending', { appliedOffset: -2 })
-  soon('priyamenon', 'annual', 1, 1, 'pending', { appliedAt: stamp(addDays(today, -1), '22:15'), reason: 'Bringing my mother to the hospital' })
-  soon('joanne', 'annual', 8, 2, 'pending', { appliedOffset: -1 })
-  soon('clara', 'annual', 27, 3, 'pending', { appliedOffset: -2, reason: 'Year end with family' })
-  soon('jaredlim', 'replacement', 5, 1, 'pending', { appliedOffset: -1, reason: 'For working on Deepavali' })
-  // Reported sick this morning: off the counter now, the MC waits for Karen.
+  soon('tanshimin', 'annual', 0, 2, 'approved', { appliedOffset: -14, decidedAt: stamp(addDays(today, -12), '10:05'), reason: 'Family trip to Penang' })
+  soon('shannesslow', 'annual', 2, 2, 'approved', { appliedOffset: -9, reason: 'Sister’s wedding in Ipoh' })
+  soon('ngmengxiang', 'annual', 7, 1, 'approved', { appliedOffset: -6, decidedAt: stamp(addDays(today, -4), '11:30') })
+  soon('kelly', 'annual', 20, 3, 'approved', { appliedOffset: -12, decidedAt: stamp(addDays(today, -10), '18:10'), reason: 'Year end break' })
+  soon('limzhixuan', 'annual', 23, 3, 'pending', { appliedOffset: -1 })
+  soon('chewyingtian', 'annual', 30, 3, 'pending', { appliedOffset: -2 })
+  soon('sayzhengqiang', 'annual', 1, 1, 'pending', { appliedAt: stamp(addDays(today, -1), '22:15'), reason: 'Bringing my mother to the hospital' })
+  soon('eunice', 'annual', 8, 2, 'pending', { appliedOffset: -1 })
+  soon('chloe', 'annual', 27, 3, 'pending', { appliedOffset: -2, reason: 'Year end with family' })
+  soon('teokoknian', 'replacement', 5, 1, 'pending', { appliedOffset: -1, reason: 'For working on Deepavali' })
+  // Reported sick this morning: off the counter now, the MC waits for Kelly.
   // The first of these who works today, so it always lands on a working day.
-  const sick = ['danishiskandar', 'haziqazman', 'marcusho', 'kavithanair']
+  const sick = ['fonghaobin', 'tanjiwei', 'limyongkent', 'eddielee']
     .map(P)
     .find((p) => isWorkingDay(p, today, holidaysFor(p.state, today, today, [])))
   if (sick) {
@@ -385,30 +385,30 @@ function makeClaims(today: ISODate): Claim[] {
       ...extra,
     })
 
-  // Karen visits the out-of-town counters every month: mileage and tolls.
+  // Kelly visits the out-of-town counters every month: mileage and tolls.
   const visits = ['Genting Sky Avenue', 'Melaka Flagship']
   for (let m = FIRST_MONTH; m < thisMonth; m = addMonths(m, 1)) {
     const where = visits[Number(m.slice(5)) % 2]
-    const date = `${m}-${String(between(`karen|${m}|visit`, 8, 18)).padStart(2, '0')}`
-    const km = where.startsWith('Genting') ? between(`karen|${m}|km`, 150, 175) : between(`karen|${m}|km`, 290, 320)
-    approved('karen', 'mileage', date, km * MILEAGE_RATE, `Store visit to ${where}`, 'daniel', { km })
-    approved('karen', 'toll', date, where.startsWith('Genting') ? 14.6 : 23.4, `Tolls for the ${where} visit`, 'daniel', { receipt: 'Touch n Go statement.pdf' })
+    const date = `${m}-${String(between(`kelly|${m}|visit`, 8, 18)).padStart(2, '0')}`
+    const km = where.startsWith('Genting') ? between(`kelly|${m}|km`, 150, 175) : between(`kelly|${m}|km`, 290, 320)
+    approved('kelly', 'mileage', date, km * MILEAGE_RATE, `Store visit to ${where}`, 'davy', { km })
+    approved('kelly', 'toll', date, where.startsWith('Genting') ? 14.6 : 23.4, `Tolls for the ${where} visit`, 'davy', { receipt: 'Touch n Go statement.pdf' })
   }
   // Staff car park at KLIA T2, for the two who drive in.
   for (let m = '2026-06'; m < thisMonth; m = addMonths(m, 1)) {
-    for (const id of ['jaredlim', 'aishahkamal']) {
-      approved(id, 'parking', `${m}-05`, 85, 'Staff car park at KLIA T2', 'karen', { receipt: 'Car park receipt.jpg' })
+    for (const id of ['teokoknian', 'tanshimin']) {
+      approved(id, 'parking', `${m}-05`, 85, 'Staff car park at KLIA T2', 'kelly', { receipt: 'Car park receipt.jpg' })
     }
   }
   // The odd clinic visit and delivery parking through the year.
   const clinics: [string, ISODate, number][] = [
-    ['joanne', '2026-03-17', 68], ['ravi', '2026-05-06', 45], ['nurulhuda', '2026-07-21', 92], ['nadia', '2026-09-08', 110],
+    ['eunice', '2026-03-17', 68], ['an', '2026-05-06', 45], ['quahchuen', '2026-07-21', 92], ['ivvi', '2026-09-08', 110],
   ]
   for (const [id, date, amount] of clinics) {
-    approved(id, 'medical', date, amount, 'Clinic visit', 'karen', { receipt: 'Clinic receipt.jpg' })
+    approved(id, 'medical', date, amount, 'Clinic visit', 'kelly', { receipt: 'Clinic receipt.jpg' })
   }
   for (const [i, date] of ['2026-02-12', '2026-04-22', '2026-08-19', '2026-10-28'].entries()) {
-    approved('hafiz', 'parking', date, 8 + i * 2, 'Parking for a delivery to Pavilion KL', 'karen', { receipt: 'Parking ticket.jpg' })
+    approved('loong', 'parking', date, 8 + i * 2, 'Parking for a delivery to Pavilion KL', 'kelly', { receipt: 'Parking ticket.jpg' })
   }
 
   // Waiting for a decision now.
@@ -417,27 +417,27 @@ function makeClaims(today: ISODate): Claim[] {
       personId, type, date: addDays(today, offset), amount: round2(amount), description,
       status: 'submitted', submittedAt: stamp(addDays(today, offset), '20:10'), ...extra,
     })
-  waiting('jaredlim', 'parking', -2, 85, 'Staff car park at KLIA T2', { receipt: 'Car park receipt.jpg' })
-  waiting('gracechong', 'other', -3, 28, 'Taxi home after a late closing at Imago', { receipt: 'Grab receipt.jpg' })
-  waiting('hafiz', 'parking', -1, 12, 'Parking for a delivery to Sogo 118', { receipt: 'Parking ticket.jpg' })
-  waiting('joanne', 'medical', -4, 68, 'Clinic visit', { receipt: 'Clinic receipt.jpg' })
-  waiting('karen', 'mileage', -1, 162 * MILEAGE_RATE, 'Store visit to Genting Sky Avenue', { km: 162 })
+  waiting('teokoknian', 'parking', -2, 85, 'Staff car park at KLIA T2', { receipt: 'Car park receipt.jpg' })
+  waiting('engellahii', 'other', -3, 28, 'Taxi home after a late closing at Imago', { receipt: 'Grab receipt.jpg' })
+  waiting('loong', 'parking', -1, 12, 'Parking for a delivery to Sogo 118', { receipt: 'Parking ticket.jpg' })
+  waiting('eunice', 'medical', -4, 68, 'Clinic visit', { receipt: 'Clinic receipt.jpg' })
+  waiting('kelly', 'mileage', -1, 162 * MILEAGE_RATE, 'Store visit to Genting Sky Avenue', { km: 162 })
 
   // Approved this morning: paid with this month's pay.
   for (const [id, type, amount, description] of [
-    ['melissawong', 'other', 24, 'Bus fare to the training day at head office'],
-    ['marcusho', 'parking', 36, 'Parking at TRX while setting up the counter'],
+    ['siewziching', 'other', 24, 'Bus fare to the training day at head office'],
+    ['limyongkent', 'parking', 36, 'Parking at TRX while setting up the counter'],
   ] as [string, ClaimType, number, string][]) {
     add({
       personId: id, type, date: addDays(today, -5), amount, description, receipt: 'Receipt.jpg',
       status: 'approved', submittedAt: stamp(addDays(today, -4), '19:00'),
-      decidedBy: 'karen', decidedAt: stamp(today, '08:15'), paidMonth: thisMonth,
+      decidedBy: 'kelly', decidedAt: stamp(today, '08:15'), paidMonth: thisMonth,
     })
   }
   add({
-    personId: 'alvinchua', type: 'meal', date: addDays(today, -6), amount: 45, description: 'Dinner after closing',
+    personId: 'desmondchang', type: 'meal', date: addDays(today, -6), amount: 45, description: 'Dinner after closing',
     receipt: 'Receipt.jpg', status: 'rejected', submittedAt: stamp(addDays(today, -6), '23:05'),
-    decidedBy: 'karen', decidedAt: stamp(addDays(today, -5), '10:40'),
+    decidedBy: 'kelly', decidedAt: stamp(addDays(today, -5), '10:40'),
     note: 'Meals are claimable only when working away from your own town.',
   })
   return out
@@ -449,22 +449,22 @@ function makeAnnouncements(today: ISODate): Announcement[] {
   const nextMonday = addDays(weekStart(today), 7)
   return [
     {
-      id: 'A1', authorId: 'karen', postedAt: stamp(addDays(today, -1), '17:45'), audience: 'stores', pinned: true,
+      id: 'A1', authorId: 'kelly', postedAt: stamp(addDays(today, -1), '17:45'), audience: 'stores', pinned: true,
       title: 'Rosters for the next two weeks are out',
       body: `The rosters up to the week of ${formatRange(nextMonday, addDays(nextMonday, 6))} are published. Please check your shifts today and tell me by Thursday if anything clashes. Leave over the year end is decided first come, first served.`,
     },
     {
-      id: 'A2', authorId: 'karen', postedAt: stamp(addDays(today, -3), '10:05'), audience: 'stores', pinned: false,
+      id: 'A2', authorId: 'kelly', postedAt: stamp(addDays(today, -3), '10:05'), audience: 'stores', pinned: false,
       title: 'Clock in with a photo at your counter',
       body: 'Please clock in and out in the HR app at the start and end of every shift. It takes a photo and checks you are at your counter. If you forget, tell me the same day so I can put it right.',
     },
     {
-      id: 'A3', authorId: 'clara', postedAt: stamp(addDays(today, -6), '15:30'), audience: 'everyone', pinned: false,
+      id: 'A3', authorId: 'chloe', postedAt: stamp(addDays(today, -6), '15:30'), audience: 'everyone', pinned: false,
       title: 'Payslips are in the HR app now',
       body: 'Your payslip is here under Payslips instead of on paper. You can open it on your phone and save it as a PDF. Anything that looks wrong, ask Finance.',
     },
     {
-      id: 'A4', authorId: 'clara', postedAt: stamp(addDays(today, -10), '11:00'), audience: 'everyone', pinned: false,
+      id: 'A4', authorId: 'chloe', postedAt: stamp(addDays(today, -10), '11:00'), audience: 'everyone', pinned: false,
       title: 'Working on a public holiday',
       body: 'If you work at the counter on a public holiday, you earn a replacement day. You will see it under Leave, and you can take it like annual leave. Holidays follow the state your counter is in.',
     },
@@ -487,7 +487,7 @@ function makeReads(people: Person[], posts: Announcement[]): Record<string, stri
 function makeJourneys(people: Person[], today: ISODate): Journey[] {
   const out: Journey[] = []
   const by = (t: { owner: keyof typeof OWNER_LABEL }) =>
-    t.owner === 'clara' ? 'clara' : t.owner === 'karen' ? 'karen' : t.owner === 'finance' ? 'nadia' : 'ian'
+    t.owner === 'chloe' ? 'chloe' : t.owner === 'kelly' ? 'kelly' : t.owner === 'finance' ? 'ivvi' : 'imran'
   for (const [i, p] of people.filter((x) => x.status === 'joining').entries()) {
     const tasks = journeyTasks('joining', p)
     out.push({
@@ -516,18 +516,18 @@ function makeDocuments(people: Person[], leave: LeaveRequest[], today: ISODate):
       p.status === 'joining'
         ? stamp(addDays(today, -5), '10:00')
         : stamp(p.joinedOn < '2026-01-01' ? p.joinedOn : addDays(p.joinedOn, -7), '10:00')
-    add({ personId: p.id, kind: 'offer', name: 'Offer letter', addedAt: at, addedBy: 'clara' })
+    add({ personId: p.id, kind: 'offer', name: 'Offer letter', addedAt: at, addedBy: 'chloe' })
     if (p.status === 'joining') continue
-    add({ personId: p.id, kind: 'contract', name: 'Employment contract', addedAt: at, addedBy: 'clara' })
-    add({ personId: p.id, kind: 'ic', name: 'IC copy', addedAt: at, addedBy: 'clara' })
-    add({ personId: p.id, kind: 'bank', name: 'Bank account form', addedAt: at, addedBy: 'clara' })
-    add({ personId: p.id, kind: 'statutory', name: 'EPF, SOCSO and EIS registration', addedAt: at, addedBy: 'nadia' })
+    add({ personId: p.id, kind: 'contract', name: 'Employment contract', addedAt: at, addedBy: 'chloe' })
+    add({ personId: p.id, kind: 'ic', name: 'IC copy', addedAt: at, addedBy: 'chloe' })
+    add({ personId: p.id, kind: 'bank', name: 'Bank account form', addedAt: at, addedBy: 'chloe' })
+    add({ personId: p.id, kind: 'statutory', name: 'EPF, SOCSO and EIS registration', addedAt: at, addedBy: 'ivvi' })
   }
   // Airport passes: two running out within the month.
   const airport = people.filter((p) => isAirport(p) && p.status === 'active')
   airport.forEach((p, i) => {
     const expires = i === 0 ? addDays(today, 9) : i === 1 ? addDays(today, 26) : addDays(today, 60 + i * 37)
-    add({ personId: p.id, kind: 'airport-pass', name: 'Airport pass (MAHB)', addedAt: stamp(addDays(expires, -365), '11:00'), addedBy: 'karen', expiresOn: expires })
+    add({ personId: p.id, kind: 'airport-pass', name: 'Airport pass (MAHB)', addedAt: stamp(addDays(expires, -365), '11:00'), addedBy: 'kelly', expiresOn: expires })
   })
   for (const l of leave) {
     if (l.attachment) add({ personId: l.personId, kind: 'mc', name: l.attachment, addedAt: l.appliedAt, addedBy: l.personId })
@@ -543,16 +543,16 @@ function makeTraining(people: Person[], today: ISODate): TrainingSession[] {
   return [
     {
       id: 'T1', title: 'Nyonya Collection product training', date: weekdayNear(addDays(today, -20)), start: '10:00',
-      trainerId: 'clara', place: 'Head office', invited: kl.map((p) => p.id),
+      trainerId: 'chloe', place: 'Head office', invited: kl.map((p) => p.id),
       attended: kl.filter((p) => !chance(`T1|${p.id}`, 0.15)).map((p) => p.id),
     },
     {
       id: 'T2', title: 'CRM: recording a sale and closing the day', date: weekdayNear(addDays(today, -45)), start: '14:00',
-      trainerId: 'clara', place: 'Pavilion KL', invited: recent.map((p) => p.id), attended: recent.map((p) => p.id),
+      trainerId: 'chloe', place: 'Pavilion KL', invited: recent.map((p) => p.id), attended: recent.map((p) => p.id),
     },
     {
       id: 'T3', title: 'Welcome day for the Parkland Melaka team', date: joiners[0]?.joinedOn ?? addDays(today, 13), start: '10:00',
-      trainerId: 'clara', place: 'Melaka Flagship', invited: joiners.map((p) => p.id), attended: [],
+      trainerId: 'chloe', place: 'Melaka Flagship', invited: joiners.map((p) => p.id), attended: [],
     },
   ]
 }
@@ -563,7 +563,7 @@ function makePublished(today: ISODate): HrState['published'] {
   const out: HrState['published'] = {}
   const thisWeek = weekStart(today)
   for (const monday of [thisWeek, addDays(thisWeek, 7)]) {
-    for (const town of TOWNS) out[`${town}|${monday}`] = { by: 'karen', at: stamp(addDays(monday, -4), '17:30') }
+    for (const town of TOWNS) out[`${town}|${monday}`] = { by: 'kelly', at: stamp(addDays(monday, -4), '17:30') }
   }
   return out
 }
@@ -610,7 +610,7 @@ function makeActivity(s: HrState, today: ISODate): ActivityLine[] {
   }
   for (const r of s.runs) {
     if (r.submittedAt && r.submittedBy && r.submittedAt >= since) {
-      lines.push({ at: r.submittedAt, actorId: r.submittedBy, category: 'payroll', text: `Sent ${formatMonth(r.month)}'s pay run to Daniel.` })
+      lines.push({ at: r.submittedAt, actorId: r.submittedBy, category: 'payroll', text: `Sent ${formatMonth(r.month)}'s pay run to Davy.` })
     }
   }
   for (const [key, p] of Object.entries(s.published)) {
@@ -638,7 +638,7 @@ function makeNotices(s: HrState, today: ISODate): Notice[] {
   const prev = addMonths(monthOf(today), -1)
   const run = s.runs.find((r) => r.month === prev)
   if (run?.status === 'submitted') {
-    out.push({ id: 'N1', personId: 'daniel', text: `Serene Koh sent ${formatMonth(prev)}'s pay run for your approval.`, link: `/payroll/${prev}`, at: run.submittedAt!, read: false })
+    out.push({ id: 'N1', personId: 'davy', text: `Siew Fang sent ${formatMonth(prev)}'s pay run for your approval.`, link: `/payroll/${prev}`, at: run.submittedAt!, read: false })
   }
   for (const l of s.leave.filter((x) => x.status === 'approved' && x.decidedAt && x.decidedAt >= stamp(addDays(today, -2), '00:00'))) {
     out.push({
@@ -685,8 +685,8 @@ export function makeSample(today: ISODate): HrState {
   }
 
   // Leave approved before this week's roster went out is already covered on
-  // it: Karen moved a spare pair of hands into the empty place. Leave approved
-  // since then is not, and waits on her home screen.
+  // it: Kelly moved a spare pair of hands into the empty place. Leave approved
+  // since then is not, and waits on Kelly's home screen.
   s = { ...s, rosterEdits: coverEarlyLeave(s, today) }
   s = { ...s, leave: takeReplacementDays(s, today) }
 

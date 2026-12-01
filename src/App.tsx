@@ -50,7 +50,7 @@ function Guard({ allow, children }: { allow: (c: Capability, me: Person) => bool
         <EmptyState
           icon="lock"
           title="This page is not part of your work"
-          body="Your role does not open it. If you think it should, ask Clara or Ian."
+          body="Your role does not open it. If you think it should, ask Chloe or Imran."
           action={
             <Link to={HOME[me.role]} className={buttonClasses('secondary')}>
               Back to my home

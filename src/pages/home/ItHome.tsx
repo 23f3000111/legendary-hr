@@ -12,7 +12,7 @@ import { personOf } from '../../store/selectors'
 import { addDays, DAYS_LONG, formatDate, formatStamp, weekday } from '../../domain/dates'
 import { firstName, greeting } from '../../lib/labels'
 
-/** Ian's screen: logins to open or close, and what changed. */
+/** Imran's screen: logins to open or close, and what changed. */
 export function ItHome() {
   const me = useMe()!
   const ctx = useCtx()
@@ -20,7 +20,7 @@ export function ItHome() {
   const act = useAct()
   const tasks = s.journeys
     .filter((j) => !j.closedAt)
-    .flatMap((j) => j.tasks.filter((t) => t.owner === 'ian' && !t.doneAt).map((t) => ({ j, t })))
+    .flatMap((j) => j.tasks.filter((t) => t.owner === 'imran' && !t.doneAt).map((t) => ({ j, t })))
   const logins = s.people.filter((p) => p.status !== 'left')
   const today = s.activity.filter((a) => a.category === 'sign-in' && a.at.startsWith(ctx.today))
   const week = s.activity.filter((a) => a.at >= `${addDays(ctx.today, -7)}T00:00` && a.category !== 'sign-in')

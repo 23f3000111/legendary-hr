@@ -4,7 +4,7 @@ import { between, hash, pick, rand } from './rng'
 describe('keyed randomness', () => {
   it('gives the same number for the same key, every run', () => {
     expect(rand('a|2026-12-01')).toBe(rand('a|2026-12-01'))
-    expect(hash('karenyap')).toBe(hash('karenyap'))
+    expect(hash('kellytew')).toBe(hash('kellytew'))
   })
 
   it('gives different numbers for different keys', () => {

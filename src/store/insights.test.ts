@@ -4,7 +4,7 @@ import { awayToday, companyPending, payByMonth, upcoming } from './insights'
 import { runTotals } from '../domain/payroll'
 
 const s = makeSample('2026-12-01')
-const ctx = { today: '2026-12-01', nowMin: 600, viewerId: 'daniel' }
+const ctx = { today: '2026-12-01', nowMin: 600, viewerId: 'davy' }
 
 describe('who is away today', () => {
   it('lists people on leave and people who reported sick', () => {
@@ -24,8 +24,8 @@ describe('coming up', () => {
 
   it('names probation ending or overdue', () => {
     const ids = u.probation.map((p) => p.person.id)
-    expect(ids).toContain('vanessatay') // ended 17 Nov, not yet confirmed
-    expect(ids).toContain('irfanhakim') // ends 28 Dec
+    expect(ids).toContain('danzeltan') // ended 17 Nov, not yet confirmed
+    expect(ids).toContain('thongguehling') // ends 28 Dec
   })
 
   it('names the joiners starting soon', () => {

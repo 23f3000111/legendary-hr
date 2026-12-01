@@ -102,7 +102,7 @@ export function ClockCard({ person, ctx }: { person: Person; ctx: Ctx }) {
     title = 'Your rest day'
     detail = 'Enjoy it. Nothing to clock today.'
   } else if (cell.kind === 'leave') {
-    title = `${LEAVE_TYPES[cell.type].label}${cell.pending ? ', MC with Karen' : ''}`
+    title = `${LEAVE_TYPES[cell.type].label}${cell.pending ? ', MC with Kelly' : ''}`
     detail = 'Rest well. Nothing to clock today.'
   } else if (cell.kind === 'off') {
     title = cell.reason === 'holiday' ? cell.holiday ?? 'Public holiday' : 'Weekend'
@@ -128,7 +128,7 @@ export function ClockCard({ person, ctx }: { person: Person; ctx: Ctx }) {
                 </Badge>
               )}
               {cell.kind === 'shift' && cell.restDay && <Badge tone="warn">On your rest day: an extra day's wages</Badge>}
-              {cell.kind === 'shift' && cell.edited && <Badge tone="neutral" icon="pencil">Changed by Karen</Badge>}
+              {cell.kind === 'shift' && cell.edited && <Badge tone="neutral" icon="pencil">Changed by Kelly</Badge>}
             </div>
           </div>
           {day?.photo && <Avatar person={person} size="xl" photo={day.photo} presence={state === 'in' ? 'in' : 'done'} />}
@@ -163,7 +163,7 @@ export function ClockCard({ person, ctx }: { person: Person; ctx: Ctx }) {
                 <p className="text-ink">
                   In at <span className="readout font-semibold">{formatClock(day!.in!)}</span>, out at{' '}
                   <span className="readout font-semibold">{formatClock(day!.out!)}</span>.
-                  {day!.otMin > 0 && ` ${day!.otMin / 60} h of overtime goes to Karen.`}
+                  {day!.otMin > 0 && ` ${day!.otMin / 60} h of overtime goes to Kelly.`}
                 </p>
               )}
               <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-ink-3">

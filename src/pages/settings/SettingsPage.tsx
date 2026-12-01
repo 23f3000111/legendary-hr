@@ -32,7 +32,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" meta={editable ? 'The rules the system works by. Each change goes in the activity log.' : 'The rules the system works by. Daniel, Clara and Ian can change them.'} />
+      <PageHeader title="Settings" meta={editable ? 'The rules the system works by. Each change goes in the activity log.' : 'The rules the system works by. Davy, Chloe and Imran can change them.'} />
       <Tabs
         id="settings"
         value={tab}
@@ -245,7 +245,7 @@ export function SettingsPage() {
 
       {tab === 'access' && (
         <Panel>
-          <PanelHeader title="Who sees and does what" meta="From the client's hierarchy chart. Pay is seen only by the person, Finance, Clara, Daniel and Victor." />
+          <PanelHeader title="Who sees and does what" meta="From the client's hierarchy chart. Pay is seen only by the person, Finance, Chloe, Davy and Vins." />
           <Rule />
           <div className="scroll-x px-4 py-2 sm:px-5">
             <table className="w-full min-w-[760px] text-[12px]">

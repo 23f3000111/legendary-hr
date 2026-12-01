@@ -1,13 +1,14 @@
 /**
- * The people in the demo. Every name and username is invented; the shape is
- * Legendary's: leadership, Finance and the warehouse at head office, and
- * promoters who rotate between the counters of their own town.
+ * The people, from the CRM (`../Legendary_CRM/src/data/people.ts`): the same
+ * names, usernames, roles and towns, taken from the client's hierarchy chart
+ * and the username list in CRM Revision 2 and its fourth revision.
  *
- * Everything else is invented too and marked so on screen: join dates,
- * birthdays, marital status, IC, bank and statutory numbers, the last two
- * kept only as their last four digits. The four people with
- * `invented: true` are the joiners and leavers the onboarding and turnover
- * screens show.
+ * Everything the CRM does not know is invented for the demo and marked so on
+ * screen: join dates, birthdays, marital status, IC, bank and statutory
+ * numbers. Numbers are only ever kept as their last four digits. The four
+ * people with `invented: true` (two joiners, two leavers) are not on the
+ * client's list at all; they exist so onboarding and turnover have something
+ * to show without inventing events about real staff.
  */
 import type { Accent, Department, ISODate, Person, Role, Town } from '../domain/types'
 import { addDays, addMonthsTo, weekday } from '../domain/dates'
@@ -72,18 +73,18 @@ interface Seed {
 }
 
 const headOffice: Seed[] = [
-  { id: 'victor', username: 'victorlau', name: 'Victor Lau', role: 'director', title: 'Director & Founder', joinedOn: '2015-03-02', age: [58, 64] },
-  { id: 'daniel', username: 'danielong', name: 'Daniel Ong', role: 'md', title: 'Managing Director', joinedOn: '2015-03-02', age: [38, 45] },
-  { id: 'clara', username: 'clarateh', name: 'Clara Teh', role: 'pa', title: 'PA to the Managing Director', joinedOn: '2021-08-02', age: [28, 34] },
-  { id: 'karen', username: 'karenyap', name: 'Karen Yap', role: 'ops', title: 'Operational Manager', joinedOn: '2017-04-03', age: [36, 42] },
-  { id: 'serene', username: 'serenekoh', name: 'Serene Koh', role: 'finance', joinedOn: '2018-06-04', age: [30, 46] },
-  { id: 'nadia', username: 'nadiarahim', name: 'Nadia Rahim', role: 'finance', joinedOn: '2022-02-07', age: [26, 40] },
-  { id: 'joanne', username: 'joanneleong', name: 'Joanne Leong', role: 'finance', joinedOn: '2023-09-04', age: [25, 38] },
-  { id: 'ravi', username: 'ravikumar', name: 'Ravi Kumar', role: 'warehouse', joinedOn: '2016-10-03', age: [28, 50] },
-  { id: 'hafiz', username: 'hafizosman', name: 'Hafiz Osman', role: 'warehouse', joinedOn: '2019-05-06', age: [24, 48] },
-  { id: 'weijie', username: 'chongweijie', name: 'Chong Wei Jie', role: 'warehouse', joinedOn: '2021-11-01', age: [24, 48] },
-  { id: 'arun', username: 'arunraj', name: 'Arun Raj', role: 'warehouse', joinedOn: '2024-07-01', age: [22, 40] },
-  { id: 'ian', username: 'ian', name: 'Ian Wong', role: 'it', title: 'IT Administrator', joinedOn: '2026-08-01', age: [28, 40] },
+  { id: 'vins', username: 'vinslim', name: 'Vins Lim', role: 'director', title: 'Director & Founder', joinedOn: '2015-03-02', age: [58, 64] },
+  { id: 'davy', username: 'limdavy28', name: 'Lim Davy', role: 'md', title: 'Managing Director', joinedOn: '2015-03-02', age: [38, 45] },
+  { id: 'chloe', username: 'chloechock', name: 'Chloe Chock', role: 'pa', title: 'PA to the Managing Director', joinedOn: '2021-08-02', age: [28, 34] },
+  { id: 'kelly', username: 'kellytew', name: 'Kelly Tew', role: 'ops', title: 'Operational Manager', joinedOn: '2017-04-03', age: [36, 42] },
+  { id: 'siew-fang', username: 'siewfang', name: 'Siew Fang', role: 'finance', joinedOn: '2018-06-04', age: [30, 46] },
+  { id: 'ivvi', username: 'ivvichin', name: 'Ivvi Chin', role: 'finance', joinedOn: '2022-02-07', age: [26, 40] },
+  { id: 'eunice', username: 'eunicelim', name: 'Eunice Lim', role: 'finance', joinedOn: '2023-09-04', age: [25, 38] },
+  { id: 'an', username: 'xianan', name: 'Xi An', role: 'warehouse', joinedOn: '2016-10-03', age: [28, 50] },
+  { id: 'loong', username: 'tianloong', name: 'Tian Loong', role: 'warehouse', joinedOn: '2019-05-06', age: [24, 48] },
+  { id: 'low', username: 'lowchunhui', name: 'Low Chun Hui', role: 'warehouse', joinedOn: '2021-11-01', age: [24, 48] },
+  { id: 'kim', username: 'kimlim', name: 'Kim Lim', role: 'warehouse', joinedOn: '2024-07-01', age: [22, 40] },
+  { id: 'imran', username: 'imran', name: 'Imran', role: 'it', title: 'IT Administrator', joinedOn: '2026-08-01', age: [28, 40] },
 ]
 
 const promoter = (
@@ -94,38 +95,38 @@ const promoter = (
   extra: Partial<Seed> = {},
 ): Seed => ({ id: username, username, name, role: 'promoter', town, joinedOn, age: [21, 38], ...extra })
 
-/** The 28 promoters, town by town. */
+/** The 28 from the CRM, town by town in the CRM's order. */
 const promoters: Seed[] = [
-  promoter('jaredlim', 'Jared Lim', 'KLIA', '2023-02-01'),
-  promoter('aishahkamal', 'Aishah Kamal', 'KLIA', '2023-02-01'),
-  promoter('brandonchew', 'Brandon Chew', 'KLIA', '2023-08-14'),
-  promoter('priyamenon', 'Priya Menon', 'KLIA', '2024-03-04'),
-  promoter('wendytan', 'Wendy Tan', 'KLIA', '2025-01-06'),
-  promoter('syafiqrahman', 'Syafiq Rahman', 'KLIA', '2025-09-01'),
-  promoter('amirahzain', 'Amirah Zain', 'Langkawi', '2023-07-03'),
-  promoter('kennethlee', 'Kenneth Lee', 'Langkawi', '2024-02-05'),
-  promoter('nurulhuda', 'Nurul Huda', 'Langkawi', '2025-05-05'),
-  promoter('gracechong', 'Grace Chong', 'Kota Kinabalu', '2024-04-15'),
-  promoter('melissawong', 'Melissa Wong', 'Genting Highlands', '2021-06-07'),
-  promoter('faizalhamid', 'Faizal Hamid', 'Genting Highlands', '2023-11-06'),
-  promoter('ryanteo', 'Ryan Teo', 'Kuala Lumpur', '2019-03-04'),
-  promoter('cherylng', 'Cheryl Ng', 'Kuala Lumpur', '2019-10-07'),
-  promoter('haziqazman', 'Haziq Azman', 'Kuala Lumpur', '2020-07-20'),
-  promoter('kavithanair', 'Kavitha Nair', 'Kuala Lumpur', '2020-08-03'),
-  promoter('marcusho', 'Marcus Ho', 'Kuala Lumpur', '2021-04-05'),
-  promoter('sarahlim', 'Sarah Lim', 'Kuala Lumpur', '2022-01-10'),
-  promoter('danishiskandar', 'Danish Iskandar', 'Kuala Lumpur', '2022-09-05'),
-  promoter('felicialoh', 'Felicia Loh', 'Kuala Lumpur', '2023-05-02'),
-  promoter('alvinchua', 'Alvin Chua', 'Kuala Lumpur', '2024-01-08'),
-  promoter('zarinaismail', 'Zarina Ismail', 'Kuala Lumpur', '2024-10-01'),
-  promoter('ethanyeo', 'Ethan Yeo', 'Kuala Lumpur', '2025-11-17'),
+  promoter('teokoknian', 'Teo Kok Nian', 'KLIA', '2023-02-01'),
+  promoter('tanshimin', 'Tan Shi Min', 'KLIA', '2023-02-01'),
+  promoter('yongsetyee', 'Yong Set Yee', 'KLIA', '2023-08-14'),
+  promoter('sayzhengqiang', 'Say Zheng Qiang', 'KLIA', '2024-03-04'),
+  promoter('gohmeeling', 'Goh Mee Ling', 'KLIA', '2025-01-06'),
+  promoter('chweehuining', 'Chwee Hui Ning', 'KLIA', '2025-09-01'),
+  promoter('lookpohlei', 'Look Poh Lei', 'Langkawi', '2023-07-03'),
+  promoter('tangwinnie', 'Tang Winnie', 'Langkawi', '2024-02-05'),
+  promoter('quahchuen', 'Quah Chuen', 'Langkawi', '2025-05-05'),
+  promoter('engellahii', 'Engella Hii', 'Kota Kinabalu', '2024-04-15'),
+  promoter('siewziching', 'Siew Zi Ching', 'Genting Highlands', '2021-06-07'),
+  promoter('ngmengxiang', 'Ng Meng Xiang', 'Genting Highlands', '2023-11-06'),
+  promoter('leekwansern', 'Lee Kwan Sern', 'Kuala Lumpur', '2019-03-04'),
+  promoter('limzhixuan', 'Lim Zhi Xuan', 'Kuala Lumpur', '2019-10-07'),
+  promoter('tanjiwei', 'Tan Ji Wei', 'Kuala Lumpur', '2020-07-20'),
+  promoter('eddielee', 'Eddie Lee', 'Kuala Lumpur', '2020-08-03'),
+  promoter('limyongkent', 'Lim Yong Kent', 'Kuala Lumpur', '2021-04-05'),
+  promoter('shannesslow', 'Shanness Low', 'Kuala Lumpur', '2022-01-10'),
+  promoter('fonghaobin', 'Fong Hao Bin', 'Kuala Lumpur', '2022-09-05'),
+  promoter('yapboonming', 'Yap Boon Ming', 'Kuala Lumpur', '2023-05-02'),
+  promoter('desmondchang', 'Desmond Chang', 'Kuala Lumpur', '2024-01-08'),
+  promoter('gohzixuan', 'Goh Zi Xuan', 'Kuala Lumpur', '2024-10-01'),
+  promoter('chanqijun', 'Chan Qi Jun', 'Kuala Lumpur', '2025-11-17'),
   // Probation ended on 17 November 2026 and nobody has confirmed the job yet.
-  promoter('vanessatay', 'Vanessa Tay', 'Kuala Lumpur', '2026-08-17', { confirmPending: true }),
-  // The newest on the team.
-  promoter('irfanhakim', 'Irfan Hakim', 'Kuala Lumpur', '2026-09-28'),
-  promoter('joshuaang', 'Joshua Ang', 'Melaka', '2018-01-15'),
-  promoter('rachelsee', 'Rachel See', 'Melaka', '2020-03-02'),
-  promoter('hidayahnoor', 'Hidayah Noor', 'Melaka', '2023-06-05'),
+  promoter('danzeltan', 'Danzel Tan', 'Kuala Lumpur', '2026-08-17', { confirmPending: true }),
+  // Added to the CRM in the client's fourth revision: the newest on the team.
+  promoter('thongguehling', 'Thong Gueh Ling', 'Kuala Lumpur', '2026-09-28'),
+  promoter('khookwoktsu', 'Khoo Kwok Tsu', 'Melaka', '2018-01-15'),
+  promoter('chewyingtian', 'Chew Ying Tian', 'Melaka', '2020-03-02'),
+  promoter('kokchewling', 'Kok Chew Ling', 'Melaka', '2023-06-05'),
 ]
 
 /**

@@ -52,7 +52,7 @@ function Chip({ cell, town }: { cell: RosterCell; town: Town }) {
     return (
       <span className="block rounded-lg border border-s3/30 bg-s3/8 px-2 py-1.5">
         <span className="block truncate text-[11.5px] font-medium text-s3">{LEAVE_TYPES[cell.type].label}</span>
-        <span className="block truncate text-[10.5px] text-ink-3">{cell.pending ? 'MC with Karen' : cell.underlying ? `${storeById(cell.underlying.storeId)?.shortName} empty` : 'Off'}</span>
+        <span className="block truncate text-[10.5px] text-ink-3">{cell.pending ? 'MC with Kelly' : cell.underlying ? `${storeById(cell.underlying.storeId)?.shortName} empty` : 'Off'}</span>
       </span>
     )
   }

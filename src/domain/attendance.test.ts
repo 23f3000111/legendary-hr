@@ -4,7 +4,7 @@ import { clockToMin, eachDay } from './dates'
 import { person } from '../test/fixtures'
 import type { AttendanceDay, RosterCell } from './types'
 
-const p = person({ id: 'jaredlim' })
+const p = person({ id: 'teokoknian' })
 const shift: RosterCell = { kind: 'shift', storeId: 'pavilion-5', shift: 'O', edited: false }
 const plan = planFor(shift, p)!
 
@@ -87,8 +87,8 @@ describe('what people and approvers changed', () => {
   }
 
   it('fills a missing clock out with the corrected time', () => {
-    const fixed = merge(missing, { out: '18:40', fixedBy: 'karen', fixedAt: '2026-12-01T10:00:00+08:00' }, plan, p, '2026-11-28', '2026-12-01', 600)!
-    expect(fixed).toMatchObject({ out: '18:40', missingOut: false, source: 'fixed', fixedBy: 'karen' })
+    const fixed = merge(missing, { out: '18:40', fixedBy: 'kelly', fixedAt: '2026-12-01T10:00:00+08:00' }, plan, p, '2026-11-28', '2026-12-01', 600)!
+    expect(fixed).toMatchObject({ out: '18:40', missingOut: false, source: 'fixed', fixedBy: 'kelly' })
   })
 
   it('takes an overtime decision over the simulated one', () => {

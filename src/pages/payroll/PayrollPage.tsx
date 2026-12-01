@@ -43,7 +43,7 @@ export function PayrollPage() {
     <div className="space-y-5">
       <PageHeader
         title="Payroll"
-        meta="Paid on the 7th of the next month. Finance sends each run to Daniel, Daniel approves, Finance pays. Every figure is worked out from sample salaries."
+        meta="Paid on the 7th of the next month. Finance sends each run to Davy, Davy approves, Finance pays. Every figure is worked out from sample salaries."
       />
       <Tabs
         id="payroll"

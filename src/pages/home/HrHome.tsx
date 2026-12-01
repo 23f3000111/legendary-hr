@@ -19,7 +19,7 @@ import { OWNER_LABEL } from '../../data/journeys'
 import { LEAVE_TYPES } from '../../domain/leave'
 import { firstName, greeting } from '../../lib/labels'
 
-/** Clara's screen: people joining and leaving, probation, papers, notices. */
+/** Chloe's screen: people joining and leaving, probation, papers, notices. */
 export function HrHome() {
   const me = useMe()!
   const ctx = useCtx()
@@ -28,7 +28,7 @@ export function HrHome() {
   const u = upcoming(s, ctx)
   const staff = activePeople(s).filter((p) => p.employee && p.joinedOn <= ctx.today)
   const open = s.journeys.filter((j) => !j.closedAt)
-  const mine = open.flatMap((j) => j.tasks.filter((t) => t.owner === 'clara' && !t.doneAt))
+  const mine = open.flatMap((j) => j.tasks.filter((t) => t.owner === 'chloe' && !t.doneAt))
   const myLeave = s.leave.filter((l) => l.personId === me.id && l.status === 'pending')
   const latest = [...s.announcements].sort((a, b) => b.postedAt.localeCompare(a.postedAt)).slice(0, 3)
   const nextSession = [...s.training].filter((t) => t.date >= ctx.today).sort((a, b) => a.date.localeCompare(b.date))[0]
@@ -97,7 +97,7 @@ export function HrHome() {
                             <span className="h-3.5 w-3.5 rounded border border-line-strong" />
                             {t.label}
                           </span>
-                          {t.owner === 'clara' ? (
+                          {t.owner === 'chloe' ? (
                             <Button size="sm" variant="secondary" onClick={() => act(s.tickTask(j.id, t.id), `Ticked "${t.label}".`)}>
                               Done
                             </Button>
@@ -151,7 +151,7 @@ export function HrHome() {
               <ul className="px-4 py-3 text-[12.5px] text-ink-2 sm:px-5">
                 {myLeave.map((l) => (
                   <li key={l.id}>
-                    Your {LEAVE_TYPES[l.type].label.toLowerCase()} for {formatRange(l.from, l.to)} is waiting for Daniel.
+                    Your {LEAVE_TYPES[l.type].label.toLowerCase()} for {formatRange(l.from, l.to)} is waiting for Davy.
                   </li>
                 ))}
               </ul>

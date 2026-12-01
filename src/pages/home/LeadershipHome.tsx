@@ -17,7 +17,7 @@ import { addMonths, DAYS_LONG, formatMonth, monthOf, weekday, yearOf } from '../
 import { rm, rmWhole } from '../../domain/money'
 import { firstName, greeting, RUN_WORD } from '../../lib/labels'
 
-/** Daniel's screen, and the founder's, which is the same with every button gone. */
+/** Davy's screen, and the founder's, which is the same with every button gone. */
 export function LeadershipHome() {
   const me = useMe()!
   const can = useCan()
@@ -107,8 +107,8 @@ export function LeadershipHome() {
                 can.canEdit
                   ? mine.total === 0
                     ? 'Nothing needs you right now.'
-                    : 'Karen decides the promoters, the warehouse and Finance. These are yours.'
-                  : 'Who is waiting on whom. Only Daniel, Karen and Finance act on these.'
+                    : 'Kelly decides the promoters, the warehouse and Finance. These are yours.'
+                  : 'Who is waiting on whom. Only Davy, Kelly and Finance act on these.'
               }
             />
             <Rule />
@@ -135,7 +135,7 @@ export function LeadershipHome() {
               ) : (
                 <ul className="divide-y divide-line/70 text-[12.5px]">
                   {[
-                    [company.runs, 'pay run waiting for Daniel', 'pay runs waiting for Daniel', '/payroll'],
+                    [company.runs, 'pay run waiting for Davy', 'pay runs waiting for Davy', '/payroll'],
                     [company.leave, 'leave request', 'leave requests', '/leave'],
                     [company.claims, 'claim', 'claims', '/claims'],
                     [company.overtime, 'overtime day to decide', 'overtime days to decide', '/attendance'],

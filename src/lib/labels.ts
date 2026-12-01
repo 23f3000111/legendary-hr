@@ -51,7 +51,7 @@ export const DOCUMENT_LABEL: Record<DocumentKind, string> = {
 
 export const RUN_WORD: Record<'open' | 'submitted' | 'approved' | 'paid', { text: string; tone: Tone }> = {
   open: { text: 'Open', tone: 'neutral' },
-  submitted: { text: 'With Daniel', tone: 'warn' },
+  submitted: { text: 'With Davy', tone: 'warn' },
   approved: { text: 'Approved', tone: 'active' },
   paid: { text: 'Paid', tone: 'good' },
 }
@@ -60,8 +60,8 @@ export const greeting = (nowMin: number): string =>
   nowMin < 12 * 60 ? 'Good morning' : nowMin < 18 * 60 ? 'Good afternoon' : 'Good evening'
 
 export const firstName = (name: string): string => {
-  // Leadership is called by first name in the app's sentences; everyone
-  // else by their full name.
-  const called: Record<string, string> = { 'Daniel Ong': 'Daniel', 'Victor Lau': 'Victor', 'Karen Yap': 'Karen', 'Clara Teh': 'Clara' }
+  // Chinese names in the CRM are written family name first ("Lim Davy",
+  // "Teo Kok Nian"). Leadership uses the name people call them by.
+  const called: Record<string, string> = { 'Lim Davy': 'Davy', 'Vins Lim': 'Vins', 'Kelly Tew': 'Kelly', 'Chloe Chock': 'Chloe' }
   return called[name] ?? name
 }

@@ -1,35 +1,35 @@
 /**
  * The checklists for someone joining and someone leaving. Each task names
- * who does it: Clara for papers and training, Karen for the counter, Finance
- * for statutory and final pay, Ian for logins (Ian sets up CRM logins today).
+ * who does it: Chloe for papers and training, Kelly for the counter, Finance
+ * for statutory and final pay, Imran for logins (Imran sets up CRM logins today).
  */
 import type { JourneyKind, JourneyTask, Person, Stamp, TaskOwner } from '../domain/types'
 
 type Template = [id: string, label: string, owner: TaskOwner, airportOnly?: boolean]
 
 const JOINING: Template[] = [
-  ['offer', 'Offer letter signed and returned', 'clara'],
-  ['papers', 'IC, bank account and next of kin received', 'clara'],
+  ['offer', 'Offer letter signed and returned', 'chloe'],
+  ['papers', 'IC, bank account and next of kin received', 'chloe'],
   ['statutory', 'Registered with EPF, SOCSO and EIS', 'finance'],
-  ['hr-login', 'HR app login set up', 'ian'],
-  ['crm-login', 'CRM login set up for the right town', 'ian'],
-  ['uniform', 'Uniform and name tag ready', 'karen'],
-  ['pass', 'Airport pass applied for', 'karen', true],
-  ['product', 'Product training: the fragrances', 'clara'],
-  ['crm-training', 'CRM training: recording a sale and closing the day', 'clara'],
-  ['roster', 'First week on the roster', 'karen'],
-  ['probation', 'Probation review booked for three months in', 'clara'],
+  ['hr-login', 'HR app login set up', 'imran'],
+  ['crm-login', 'CRM login set up for the right town', 'imran'],
+  ['uniform', 'Uniform and name tag ready', 'kelly'],
+  ['pass', 'Airport pass applied for', 'kelly', true],
+  ['product', 'Product training: the fragrances', 'chloe'],
+  ['crm-training', 'CRM training: recording a sale and closing the day', 'chloe'],
+  ['roster', 'First week on the roster', 'kelly'],
+  ['probation', 'Probation review booked for three months in', 'chloe'],
 ]
 
 const LEAVING: Template[] = [
-  ['letter', 'Resignation letter received', 'clara'],
-  ['last-day', 'Last day agreed, with the notice period', 'clara'],
-  ['roster', 'Off the roster after the last day', 'karen'],
-  ['returns', 'Uniform, name tag and any pass returned', 'karen', false],
+  ['letter', 'Resignation letter received', 'chloe'],
+  ['last-day', 'Last day agreed, with the notice period', 'chloe'],
+  ['roster', 'Off the roster after the last day', 'kelly'],
+  ['returns', 'Uniform, name tag and any pass returned', 'kelly', false],
   ['final-pay', 'Final pay worked out, unused leave included', 'finance'],
-  ['crm-login', 'CRM login closed', 'ian'],
-  ['hr-login', 'HR app login closed on the last day', 'ian'],
-  ['exit', 'Exit conversation', 'clara'],
+  ['crm-login', 'CRM login closed', 'imran'],
+  ['hr-login', 'HR app login closed on the last day', 'imran'],
+  ['exit', 'Exit conversation', 'chloe'],
 ]
 
 const AIRPORT_TOWNS = ['KLIA', 'Langkawi']
@@ -45,10 +45,10 @@ export function journeyTasks(kind: JourneyKind, person: Person): JourneyTask[] {
 }
 
 export const OWNER_LABEL: Record<TaskOwner, string> = {
-  clara: 'Clara',
-  karen: 'Karen',
+  chloe: 'Chloe',
+  kelly: 'Kelly',
   finance: 'Finance',
-  ian: 'Ian',
+  imran: 'Imran',
 }
 
 /** Marks the first `n` tasks done, for the sample. */
