@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+*.local
+.vite
+.playwright-mcp
+
+# Real keys for a real server, when there is one. Never committed.
+.env
+.env.*
+!.env.example
+
+# Working design notes: they quote the client's own documents, so they stay
+# on this machine and out of the public repository.
+docs/superpowers/

@@ -1,0 +1,250 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Panel, PanelHeader, Rule } from '../../components/ui/Panel'
+import { Tabs } from '../../components/ui/Tabs'
+import { DataTable } from '../../components/ui/DataTable'
+import { Select } from '../../components/ui/Field'
+import { Avatar } from '../../components/ui/Avatar'
+import { Badge } from '../../components/ui/Badge'
+import { LeaveDecision } from '../../components/Decisions'
+import { useData } from '../../store/useData'
+import { useMe } from '../../store/useAuth'
+import { useCtx } from '../../lib/hooks'
+import { activePeople, approvedLeaveOn, balancesOf, cellOf, holidayFor, isAway, pendingLeaveOn } from '../../store/selectors'
+import { canApprove } from '../../domain/access'
+import { LEAVE_TYPES } from '../../domain/leave'
+import { addMonths, dayName, formatMonth, monthDays, monthOf, yearOf } from '../../domain/dates'
+import { HOLIDAYS } from '../../data/holidays'
+import { STATES, STATE_NAME, TOWNS } from '../../data/stores'
+import { downloadCsv } from '../../lib/csv'
+
+type Tab = 'waiting' | 'calendar' | 'balances' | 'holidays'
+
+export function LeavePage() {
+  const s = useData()
+  const me = useMe()!
+  const ctx = useCtx()
+  const [tab, setTab] = useState<Tab>('waiting')
+  const [month, setMonth] = useState(monthOf(ctx.today))
+  const [group, setGroup] = useState('Kuala Lumpur')
+  const [year, setYear] = useState(yearOf(ctx.today))
+  const pending = s.leave.filter((l) => l.status === 'pending').sort((a, b) => a.from.localeCompare(b.from))
+  const decidable = (personId: string) => {
+    const p = s.people.find((x) => x.id === personId)!
+    return canApprove(me, p, s.people, (id, d) => isAway(s, id, d), ctx.today)
+  }
+  const people = activePeople(s).filter((p) => p.employee && p.joinedOn <= ctx.today)
+  const groupPeople = people.filter((p) => (group === 'Head office' ? !p.town : p.town === group))
+  const days = monthDays(month)
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Leave" meta="By the Employment Act, with the company's own extras. Public holidays follow the state each person works in." />
+      <Tabs
+        id="leave"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'waiting', label: 'Waiting', count: pending.length },
+          { value: 'calendar', label: 'Calendar' },
+          { value: 'balances', label: 'Balances' },
+          { value: 'holidays', label: 'Public holidays' },
+        ]}
+      />
+
+      {tab === 'waiting' && (
+        <Panel>
+          <PanelHeader title="Waiting for a decision" meta="Karen decides the promoters, the warehouse and Finance; Daniel decides Karen and Clara, and covers for Karen when Karen is away." />
+          <Rule />
+          <ul className="px-4 sm:px-5">
+            {pending.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing waiting.</li>}
+            {pending.map((l) => (
+              <LeaveDecision key={l.id} req={l} ctx={ctx} readOnly={!decidable(l.personId)} />
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {tab === 'calendar' && (
+        <Panel>
+          <PanelHeader
+            title={`Who is off in ${formatMonth(month)}`}
+            meta="Approved leave in colour; leave still waiting is striped."
+            action={
+              <div className="flex gap-2">
+                <Select value={group} onChange={(e) => setGroup(e.target.value)} className="w-[180px]">
+                  {[...TOWNS, 'Head office'].map((g) => (
+                    <option key={g}>{g}</option>
+                  ))}
+                </Select>
+                <Select value={month} onChange={(e) => setMonth(e.target.value)} className="w-[160px]">
+                  {[-2, -1, 0, 1, 2].map((n) => {
+                    const m = addMonths(monthOf(ctx.today), n)
+                    return (
+                      <option key={m} value={m}>
+                        {formatMonth(m)}
+                      </option>
+                    )
+                  })}
+                </Select>
+              </div>
+            }
+          />
+          <Rule />
+          <div className="scroll-x px-4 py-4 sm:px-5">
+            <table className="min-w-full border-separate border-spacing-[3px]">
+              <thead>
+                <tr>
+                  <th className="sticky left-0 z-10 w-[150px] bg-surface text-left text-[11px] font-medium text-ink-3">Person</th>
+                  {days.map((d) => (
+                    <th key={d} className={`w-7 text-center text-[10px] font-medium ${d === ctx.today ? 'text-primary' : 'text-ink-3'}`}>
+                      {dayName(d)[0]}
+                      <br />
+                      {Number(d.slice(8))}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {groupPeople.map((p) => (
+                  <tr key={p.id}>
+                    <td className="sticky left-0 z-10 truncate bg-surface pr-2 text-[12px] text-ink">
+                      <Link to={`/people/${p.id}`} className="hover:text-primary">
+                        {p.name}
+                      </Link>
+                    </td>
+                    {days.map((d) => {
+                      const ok = approvedLeaveOn(s, p.id, d)
+                      const wait = !ok && pendingLeaveOn(s, p.id, d)
+                      const hol = holidayFor(s, p.state, d)
+                      const cell = cellOf(s, p.id, d)
+                      const off = cell.kind === 'rest' || cell.kind === 'off'
+                      const l = ok || wait
+                      return (
+                        <td
+                          key={d}
+                          title={l ? `${LEAVE_TYPES[l.type].label}${wait ? ' (waiting)' : ''}` : hol ? hol.name : off ? 'Not working' : ''}
+                          className={`h-6 w-7 rounded-[4px] text-center text-[9.5px] font-semibold ${
+                            ok ? 'bg-s3 text-white' : wait ? 'hatch text-warn' : hol ? 'bg-s3/15 text-s3' : off ? 'bg-sunken' : 'bg-surface-2'
+                          }`}
+                        >
+                          {l ? LEAVE_TYPES[l.type].short : hol ? 'PH' : ''}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-[11.5px] text-ink-3">AL annual, MC sick, RL replacement, UL unpaid, PH public holiday. Grey days are rest days and weekends.</p>
+          </div>
+        </Panel>
+      )}
+
+      {tab === 'balances' && (
+        <Panel>
+          <PanelHeader
+            title={`Balances for ${year}`}
+            meta="What each person has left. Annual leave carried from last year lapses if not used by 31 March."
+            action={
+              <div className="flex gap-2">
+                <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-[110px]">
+                  {[yearOf(ctx.today), yearOf(ctx.today) + 1].map((y) => (
+                    <option key={y}>{y}</option>
+                  ))}
+                </Select>
+                <button
+                  className="text-[12px] font-medium text-primary"
+                  onClick={() =>
+                    downloadCsv(
+                      `Leave balances ${year}.csv`,
+                      ['Name', 'Where', 'Annual for the year', 'Carried in', 'Annual taken', 'Annual left', 'Sick taken', 'Sick left', 'Replacement earned', 'Replacement left'],
+                      people.map((p) => {
+                        const b = balancesOf(s, p.id, year, ctx.today)
+                        const a = b[0]
+                        return [p.name, p.town ?? 'Head office', a.entitled, a.carried, a.taken, a.left, b[1].taken, b[1].left, b[3].earned, b[3].left]
+                      }),
+                    )
+                  }
+                >
+                  CSV
+                </button>
+              </div>
+            }
+          />
+          <Rule />
+          <div className="px-4 py-1 sm:px-5">
+            <DataTable
+              rows={people}
+              rowKey={(p) => p.id}
+              dense
+              columns={[
+                {
+                  key: 'n',
+                  header: 'Name',
+                  render: (p) => (
+                    <Link to={`/people/${p.id}`} className="flex items-center gap-2 hover:text-primary">
+                      <Avatar person={p} size="xs" /> {p.name}
+                    </Link>
+                  ),
+                },
+                { key: 'w', header: 'Where', render: (p) => <span className="text-ink-2">{p.town ?? 'Head office'}</span> },
+                ...(['annual', 'sick', 'replacement'] as const).map((t) => ({
+                  key: t,
+                  header: `${LEAVE_TYPES[t].label} left`,
+                  align: 'right' as const,
+                  render: (p: (typeof people)[number]) => {
+                    const b = balancesOf(s, p.id, year, ctx.today).find((x) => x.type === t)!
+                    const of = t === 'replacement' ? b.earned : b.entitled + (t === 'annual' ? b.carried - b.lapsed : 0)
+                    return (
+                      <span className="readout">
+                        {b.left} <span className="text-ink-3">of {of}</span>
+                        {b.pending > 0 && <Badge tone="warn" className="ml-1.5">{b.pending} waiting</Badge>}
+                      </span>
+                    )
+                  },
+                })),
+              ]}
+            />
+          </div>
+        </Panel>
+      )}
+
+      {tab === 'holidays' && (
+        <Panel>
+          <PanelHeader title="Public holidays" meta="Gazetted for 2026 and 2027 in the six states with Legendary counters. HR can switch one off in Settings." />
+          <Rule />
+          <div className="scroll-x px-4 py-3 sm:px-5">
+            <table className="w-full min-w-[720px] text-[12px]">
+              <thead>
+                <tr className="border-b border-line text-left text-ink-3">
+                  <th className="py-1.5 font-medium">Date</th>
+                  <th className="py-1.5 font-medium">Holiday</th>
+                  {STATES.map((st) => (
+                    <th key={st} className="py-1.5 text-center font-medium">
+                      {STATE_NAME[st]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {HOLIDAYS.filter((h) => h.date >= `${yearOf(ctx.today)}-01-01`).map((h) => (
+                  <tr key={h.date + h.name} className={`border-b border-line/60 ${h.date < ctx.today ? 'text-ink-3' : 'text-ink'}`}>
+                    <td className="readout py-1.5 pr-3">{h.date}</td>
+                    <td className="py-1.5 pr-3">{h.name}</td>
+                    {STATES.map((st) => (
+                      <td key={st} className="py-1.5 text-center">
+                        {h.states.includes(st) ? (s.settings.holidaysOff.includes(`${st}|${h.date}`) ? <span className="text-ink-3">off</span> : <span className="text-good">●</span>) : ''}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+    </div>
+  )
+}

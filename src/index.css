@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    /* `clip`, not `hidden`: hidden turns body into a scroll container and
+       quietly stops every `position: sticky` in the app (the CRM's lesson). */
+    overflow-x: clip;
+  }
+
+  /*
+   * The deck: cool mint light, a faint plotted grid, and two distant washes
+   * from the top corners. A fixed layer of its own, because iOS Safari
+   * repaints `background-attachment: fixed` on every scroll frame.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: theme('colors.canvas');
+    background-image:
+      radial-gradient(900px 420px at 10% -8%, rgba(20, 184, 166, 0.16), transparent 68%),
+      radial-gradient(760px 380px at 94% -6%, rgba(52, 211, 153, 0.13), transparent 66%),
+      linear-gradient(rgba(14, 34, 41, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14, 34, 41, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  ::selection {
+    background: rgba(15, 118, 110, 0.2);
+    color: #0e2229;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-canvas;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #bfd3d0;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #9fbcb8;
+    background-clip: content-box;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  /* iOS zooms into any control under 16px and leaves the page scrolled
+     sideways; phones get 16px controls, larger screens the designed size. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  button,
+  a,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* An eyebrow labels a region; it never carries the region's only meaning. */
+  .eyebrow {
+    @apply font-sans text-[10px] font-semibold uppercase tracking-wide2 text-ink-3;
+  }
+
+  /* The one surface in the app: glass on the deck. */
+  .panel {
+    @apply rounded-2xl border border-line bg-surface/85 shadow-glass backdrop-blur-xl;
+  }
+
+  /* A hairline that fades out, closing a panel header without boxing it in. */
+  .rule {
+    background: linear-gradient(90deg, rgba(15, 118, 110, 0.3), rgba(15, 118, 110, 0.06) 38%, transparent);
+    height: 1px;
+  }
+
+  .readout {
+    @apply tnum font-mono;
+  }
+
+  .page-title {
+    @apply font-display text-[21px] font-bold leading-tight tracking-tight sm:text-[26px];
+  }
+
+  .scroll-x {
+    @apply -mx-4 overflow-x-auto px-4 sm:-mx-5 sm:px-5;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Diagonal hatching: a shift asked for but not yet decided (pending leave). */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgba(180, 83, 9, 0.14) 0 6px,
+      transparent 6px 12px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: #fff;
+  }
+  body::before {
+    display: none;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .panel {
+    border: 1px solid #ccc;
+    box-shadow: none;
+    background: #fff;
+    backdrop-filter: none;
+    break-inside: avoid;
+  }
+}
