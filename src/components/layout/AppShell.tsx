@@ -1,27 +1,61 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Icon } from '../ui/icons'
 import { BrandLogo, BrandMark } from '../ui/Brand'
-import { Badge, Count, LiveDot } from '../ui/Badge'
+import { Count, LiveDot } from '../ui/Badge'
 import { Avatar } from '../ui/Avatar'
-import { NAV } from './nav'
+import { NAV, type NavItem } from './nav'
 import { Bell } from './Bell'
 import { CommandPalette, usePaletteHotkey } from './CommandPalette'
 import { useAuth, useCan, useMe } from '../../store/useAuth'
 import { useData } from '../../store/useData'
 import { pendingFor } from '../../store/selectors'
 import { useCtx } from '../../lib/hooks'
-import { formatDate } from '../../domain/dates'
 import { ROLE_LABEL } from '../../data/people'
 import { useToasts } from '../ui/Toast'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 
+/** A floating white pill: the shape every piece of the top bar takes. */
+const FLOAT = 'bg-surface/85 shadow-glass ring-1 ring-white/70 backdrop-blur-xl'
+
+function NavPill({ item, badge, group }: { item: NavItem; badge?: number; group: string }) {
+  return (
+    <NavLink
+      to={item.to}
+      end={item.end}
+      className={({ isActive }) =>
+        `relative flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-200 ${
+          isActive ? 'text-white' : 'text-ink-2 hover:text-ink'
+        }`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.span
+              layoutId={`nav-pill-${group}`}
+              className="absolute inset-0 rounded-full bg-[#1E1B16]"
+              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            />
+          )}
+          <span className="relative">{item.label}</span>
+          {badge ? (
+            <span className="relative">
+              <Count n={badge} />
+            </span>
+          ) : null}
+        </>
+      )}
+    </NavLink>
+  )
+}
+
 /**
- * The command deck, as in the CRM: a gradient bar carries identity and
- * navigation, a thin strip under it says where and when, and a footer says
- * plainly that this is sample data in this browser.
+ * The room, as the client picked it: a top bar of floating pills (the mark, the
+ * pages, settings, search, messages, the person) over a warm page, and a quiet
+ * line at the foot saying this is sample data in this browser.
  */
 export function AppShell() {
   const me = useMe()
@@ -46,164 +80,135 @@ export function AppShell() {
 
   if (!me) return null
   const items = NAV[me.role]
-  const primary = items.filter((i) => !i.secondary)
-  const secondary = items.filter((i) => i.secondary)
+  const settings = items.find((i) => i.to === '/settings')
+  const primary = items.filter((i) => !i.secondary && i.to !== '/settings')
+  const secondary = items.filter((i) => i.secondary && i.to !== '/settings')
   const onSecondary = secondary.find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))
   const waiting = pendingFor(state, me.id, ctx).total
   const isStaff = me.role === 'promoter' || me.role === 'warehouse'
-
-  const place =
-    me.role === 'promoter'
-      ? `${me.town} · rostered to the town's counters`
-      : me.role === 'it'
-        ? 'Technical administrator'
-        : 'Head office · Kota Damansara'
+  const home = isStaff ? '/me' : '/home'
+  const badgeFor = (item: NavItem) => (item.to === home && capability.canEdit ? waiting : 0)
 
   return (
     <div className="flex min-h-screen flex-col">
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
-      <header className="no-print sticky top-0 z-40">
-        <div className="relative bg-grad-command">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <span className="absolute inset-y-0 -left-1/3 w-1/3 animate-sweep bg-gradient-to-r from-transparent via-white/12 to-transparent" />
+      <header className="no-print sticky top-0 z-40 bg-gradient-to-b from-canvas/90 via-canvas/70 to-transparent backdrop-blur-[2px]">
+        <div className="mx-auto flex w-full max-w-[1480px] items-center gap-2 px-4 pt-3 pb-2 sm:px-6 sm:pt-4">
+          <NavLink to={home} className={`flex h-11 shrink-0 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 ${FLOAT}`}>
+            <BrandMark className="h-8 w-8" />
+            <BrandLogo className="w-[88px]" />
+            <span className="hidden text-[13px] text-ink-3 sm:inline">People</span>
+          </NavLink>
+          <span className={`hidden h-9 items-center rounded-full px-3.5 xl:inline-flex ${FLOAT}`}>
+            <LiveDot label={capability.canEdit ? 'Sample data' : 'Sample data · view only'} />
           </span>
 
-          <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-            <NavLink to={isStaff ? '/me' : '/home'} className="flex min-w-0 items-center gap-3">
-              <BrandMark className="h-9 w-9" />
-              <div className="min-w-0 leading-tight">
-                <BrandLogo className="w-[118px]" />
-                <p className="mt-1 text-[9.5px] uppercase tracking-luxe text-white/65">People &amp; HR</p>
-              </div>
-            </NavLink>
-
-            <span className="hidden h-8 w-px bg-white/20 lg:block" />
-
-            <div className="order-last flex w-full min-w-0 flex-wrap items-center gap-1 sm:flex-nowrap lg:order-none lg:w-auto lg:flex-1">
-              <nav className="flex min-w-0 flex-wrap items-center gap-1 sm:flex-1 sm:flex-nowrap sm:overflow-x-auto">
-                {primary.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) =>
-                      `relative shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors duration-200 ${
-                        isActive ? 'text-primary-deep' : 'text-white/80 hover:text-white'
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {isActive && (
-                          <motion.span
-                            layoutId="nav-pill"
-                            className="absolute inset-0 rounded-full bg-white shadow-sm"
-                            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                          />
-                        )}
-                        <span className="relative flex items-center gap-1.5">
-                          <Icon name={item.icon} className="h-3.5 w-3.5" />
-                          {item.label}
-                        </span>
-                      </>
-                    )}
-                  </NavLink>
-                ))}
-              </nav>
-
+          <div className="ml-auto flex items-center gap-2">
+            <nav aria-label="Pages" className={`hidden items-center gap-0.5 rounded-full p-1 lg:flex ${FLOAT}`}>
+              {primary.map((item) => (
+                <NavPill key={item.to} item={item} badge={badgeFor(item)} group="top" />
+              ))}
               {secondary.length > 0 && (
-                <div className="relative shrink-0">
+                <div className="relative">
                   <button
                     onClick={() => setMoreOpen((v) => !v)}
                     aria-expanded={moreOpen}
-                    className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors duration-200 ${
-                      onSecondary ? 'bg-white text-primary-deep shadow-sm' : 'text-white/80 hover:text-white'
+                    className={`relative flex h-9 items-center gap-1 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-200 ${
+                      onSecondary ? 'bg-[#1E1B16] text-white' : 'text-ink-2 hover:text-ink'
                     }`}
                   >
-                    {onSecondary ? (
-                      <>
-                        <Icon name={onSecondary.icon} className="h-3.5 w-3.5" />
-                        {onSecondary.label}
-                      </>
-                    ) : (
-                      'More'
-                    )}
+                    {onSecondary ? onSecondary.label : 'More'}
                     <Icon name="chevronDown" className="h-3.5 w-3.5" />
                   </button>
-                  {moreOpen && (
-                    <>
-                      <div className="fixed inset-0 z-10" onClick={() => setMoreOpen(false)} />
-                      <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-0 z-20 mt-2 w-[220px] overflow-hidden rounded-2xl border border-line bg-surface py-1 shadow-lift"
-                      >
-                        {secondary.map((item) => (
-                          <NavLink
-                            key={item.to}
-                            to={item.to}
-                            onClick={() => setMoreOpen(false)}
-                            className={({ isActive }) =>
-                              `flex items-center gap-2.5 px-3 py-2 text-[12.5px] transition-colors hover:bg-sunken ${
-                                isActive ? 'bg-sunken/70 text-primary' : 'text-ink-2 hover:text-ink'
-                              }`
-                            }
-                          >
-                            <Icon name={item.icon} className="h-3.5 w-3.5 shrink-0" />
-                            {item.label}
-                          </NavLink>
-                        ))}
-                      </motion.div>
-                    </>
-                  )}
+                  <AnimatePresence>
+                    {moreOpen && (
+                      <>
+                        <div className="fixed inset-0 z-10" onClick={() => setMoreOpen(false)} />
+                        <motion.div
+                          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                          className="absolute right-0 z-20 mt-2 w-[230px] overflow-hidden rounded-[22px] bg-surface p-1.5 shadow-lift ring-1 ring-line/70"
+                        >
+                          {secondary.map((item) => (
+                            <NavLink
+                              key={item.to}
+                              to={item.to}
+                              onClick={() => setMoreOpen(false)}
+                              className={({ isActive }) =>
+                                `flex items-center gap-2.5 rounded-full px-3 py-2 text-[13.5px] transition-colors hover:bg-sunken ${
+                                  isActive ? 'bg-sunken text-ink' : 'text-ink-2 hover:text-ink'
+                                }`
+                              }
+                            >
+                              <Icon name={item.icon} className="h-4 w-4 shrink-0" />
+                              {item.label}
+                            </NavLink>
+                          ))}
+                        </motion.div>
+                      </>
+                    )}
+                  </AnimatePresence>
                 </div>
               )}
-            </div>
+            </nav>
+
+            {settings && (
+              <NavLink
+                to="/settings"
+                className={({ isActive }) =>
+                  `hidden h-11 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors lg:inline-flex ${
+                    isActive ? 'bg-[#1E1B16] text-white' : `${FLOAT} text-ink-2 hover:text-ink`
+                  }`
+                }
+              >
+                <Icon name="gear" className="h-4 w-4" />
+                Settings
+              </NavLink>
+            )}
 
             <button
               onClick={() => setPaletteOpen(true)}
-              className="hidden items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[12px] text-white/85 transition-colors hover:bg-white/18 hover:text-white md:inline-flex"
+              aria-label="Find a person or a page (Ctrl K)"
+              title="Find (Ctrl K)"
+              className={`flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition-colors hover:text-ink ${FLOAT}`}
             >
-              <Icon name="search" className="h-3.5 w-3.5" />
-              Find
-              <kbd className="rounded border border-white/25 px-1 font-mono text-[9.5px]">Ctrl K</kbd>
+              <Icon name="search" className="h-[18px] w-[18px]" />
             </button>
 
-            <div className="ml-auto flex items-center gap-2 lg:ml-0">
-              <Bell />
-              <div className="relative">
-                <button
-                  onClick={() => setMenuOpen((v) => !v)}
-                  aria-expanded={menuOpen}
-                  className="flex items-center gap-2.5 rounded-full border border-white/25 bg-white/12 py-1 pl-1 pr-2.5 transition-colors hover:bg-white/20"
-                >
-                  <Avatar person={me} size="sm" />
-                  <span className="hidden min-w-0 text-left leading-tight sm:block">
-                    <span className="block truncate text-[12.5px] font-medium text-white">{me.name}</span>
-                    <span className="block truncate text-[10px] text-white/70">{ROLE_LABEL[me.role]}</span>
-                  </span>
-                  <Icon name="chevronDown" className="h-3.5 w-3.5 shrink-0 text-white/75" />
-                </button>
+            <Bell className={FLOAT} />
+
+            <div className="relative">
+              <button
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-expanded={menuOpen}
+                aria-label={`${me.name}, ${ROLE_LABEL[me.role]}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-full ${FLOAT}`}
+              >
+                <Avatar person={me} size="md" />
+              </button>
+              <AnimatePresence>
                 {menuOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
                     <motion.div
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.98 }}
                       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute right-0 z-20 mt-2 w-[270px] overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+                      className="absolute right-0 z-20 mt-2 w-[280px] overflow-hidden rounded-[22px] bg-surface p-1.5 shadow-lift ring-1 ring-line/70"
                     >
-                      <div className="flex items-center gap-2.5 px-3 pt-3.5 pb-3">
-                        <Avatar person={me} />
+                      <div className="flex items-center gap-3 px-3 pt-2.5 pb-3">
+                        <Avatar person={me} size="lg" />
                         <span className="min-w-0">
-                          <span className="block truncate text-[13px] font-medium text-ink">{me.name}</span>
-                          <span className="block truncate text-[11px] text-ink-3">{me.title}</span>
+                          <span className="block truncate text-[15px] font-medium text-ink">{me.name}</span>
+                          <span className="block truncate text-[12.5px] text-ink-3">{me.title}</span>
                         </span>
                       </div>
                       {me.employee && !isStaff && (
-                        <div className="border-t border-line py-1">
+                        <div className="border-t border-line/70 py-1">
                           {[
                             { to: '/me', label: me.clocks ? 'My day and clock in' : 'My day', icon: 'clock' as const },
                             { to: '/me/leave', label: 'My leave', icon: 'sun' as const },
@@ -216,81 +221,81 @@ export function AppShell() {
                                 setMenuOpen(false)
                                 navigate(l.to)
                               }}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
+                              className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
                             >
-                              <Icon name={l.icon} className="h-3.5 w-3.5" />
+                              <Icon name={l.icon} className="h-4 w-4" />
                               {l.label}
                             </button>
                           ))}
                         </div>
                       )}
-                      <div className="border-t border-line py-1">
+                      <div className="border-t border-line/70 pt-1">
                         {me.employee && (
                           <button
                             onClick={() => {
                               setMenuOpen(false)
                               navigate('/me/profile')
                             }}
-                            className="flex w-full items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
+                            className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
                           >
-                            <Icon name="user" className="h-3.5 w-3.5" />
+                            <Icon name="user" className="h-4 w-4" />
                             My details
                           </button>
                         )}
                         <button
                           onClick={() => {
+                            setMenuOpen(false)
+                            setResetOpen(true)
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
+                        >
+                          <Icon name="refresh" className="h-4 w-4" />
+                          Refresh sample data
+                        </button>
+                        <button
+                          onClick={() => {
                             signOut()
                             navigate('/')
                           }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
+                          className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
                         >
-                          <Icon name="logout" className="h-3.5 w-3.5" />
+                          <Icon name="logout" className="h-4 w-4" />
                           Sign out
                         </button>
                       </div>
                     </motion.div>
                   </>
                 )}
-              </div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-surface/85 px-4 py-1.5 backdrop-blur-md sm:px-6">
-          <LiveDot label="Sample data" />
-          <span className="text-[11.5px] text-ink-2">{place}</span>
-          <span className="readout hidden text-[11.5px] text-ink-3 sm:inline">{formatDate(ctx.today)}</span>
-          {!capability.canEdit && (
-            <Badge tone="neutral" icon="eye">
-              View only
-            </Badge>
-          )}
-          {waiting > 0 && (
-            <button
-              onClick={() => navigate('/home')}
-              className="ml-auto inline-flex items-center gap-1.5 text-[11.5px] font-medium text-ink-2 hover:text-ink"
-            >
-              Waiting for you <Count n={waiting} />
-            </button>
-          )}
+        {/* Below a laptop's width the pages sit on a row of their own and scroll sideways. */}
+        <div className="mx-auto w-full max-w-[1480px] px-4 pb-2 sm:px-6 lg:hidden">
+          <nav aria-label="Pages" className={`scroll-x flex gap-0.5 rounded-full p-1 ${FLOAT}`}>
+            {[...primary, ...secondary, ...(settings ? [settings] : [])].map((item) => (
+              <NavPill key={item.to} item={item} badge={badgeFor(item)} group="row" />
+            ))}
+          </nav>
         </div>
       </header>
 
-      <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-7">
+      <main className="mx-auto w-full min-w-0 max-w-[1480px] flex-1 px-4 pt-3 pb-10 sm:px-6 sm:pt-5">
         <Outlet />
       </main>
 
-      <footer className="no-print z-30 flex flex-wrap items-center gap-x-4 gap-y-1 bg-grad-command px-4 py-2 text-[11px] text-white/85 sm:px-6">
-        <span className="inline-flex items-center gap-1.5 font-medium text-white">
+      <footer className="no-print mx-auto flex w-full max-w-[1480px] flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-6 text-[12.5px] text-ink-3 sm:px-6">
+        <span className="inline-flex items-center gap-2 text-ink-2">
           <BrandLogo className="w-[64px]" />
           People &amp; HR
         </span>
         <span>Sample data in this browser only. Salaries, IC numbers and birthdays are invented.</span>
         <button
           onClick={() => setResetOpen(true)}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/30 px-2.5 py-0.5 transition-colors hover:bg-white/15 hover:text-white"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 ring-1 ring-line-strong transition-colors hover:bg-surface hover:text-ink"
         >
-          <Icon name="refresh" className="h-3 w-3" />
+          <Icon name="refresh" className="h-3.5 w-3.5" />
           Refresh sample data
         </button>
       </footer>
@@ -312,7 +317,7 @@ export function AppShell() {
                 useData.getState().resetSample()
                 setResetOpen(false)
                 push('Sample data refreshed for today.', 'good')
-                navigate(isStaff ? '/me' : '/home')
+                navigate(home)
               }}
             >
               Refresh sample data
@@ -320,7 +325,7 @@ export function AppShell() {
           </>
         }
       >
-        <p className="text-[13px] leading-relaxed text-ink-2">
+        <p className="text-[13.5px] leading-relaxed text-ink-2">
           {state.dirty
             ? 'The approvals, clock ins and changes made in this browser will be cleared. Nothing anywhere else is affected.'
             : 'Nothing has been changed in this browser yet, so nothing will be lost.'}

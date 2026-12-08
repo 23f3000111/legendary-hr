@@ -96,7 +96,7 @@ export function AttendancePage() {
               }
             />
             <Rule />
-            <ul className="px-4 sm:px-5">
+            <ul className="px-5 sm:px-6">
               {overtime.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">No overtime waiting.</li>}
               {overtime.map((d) => (
                 <OvertimeDecision key={`${d.personId}${d.date}`} day={d} readOnly={!mayDecide(d)} />
@@ -106,7 +106,7 @@ export function AttendancePage() {
           <Panel>
             <PanelHeader title="Missing clock outs" meta="Put in the time they left. The person is told." />
             <Rule />
-            <ul className="px-4 sm:px-5">
+            <ul className="px-5 sm:px-6">
               {fixes.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Every shift has its clock out.</li>}
               {fixes.map((d) => (
                 <FixDecision key={`${d.personId}${d.date}`} day={d} readOnly={!mayDecide(d)} />
@@ -168,7 +168,7 @@ export function AttendancePage() {
                   key: 'p',
                   header: 'Name',
                   render: (r) => (
-                    <Link to={`/people/${r.person.id}`} className="flex items-center gap-2 hover:text-primary">
+                    <Link to={`/people/${r.person.id}`} className="flex items-center gap-2 hover:text-honey-ink">
                       <Avatar person={r.person} size="xs" />
                       {r.person.name}
                     </Link>

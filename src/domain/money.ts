@@ -37,3 +37,13 @@ export const rmWhole = (n: number): string =>
 export const figure = (n: number): string => withSen.format(round2(n))
 
 export const sum = (values: number[]): number => round2(values.reduce((a, b) => a + b, 0))
+
+/** A large amount, short, for a headline figure: `98.4k`, `1.43m`, `640`. */
+export const compact = (n: number): string => {
+  const a = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  if (a >= 1_000_000) return `${sign}${(a / 1_000_000).toFixed(2)}m`
+  if (a >= 100_000) return `${sign}${Math.round(a / 1000)}k`
+  if (a >= 1000) return `${sign}${(a / 1000).toFixed(1)}k`
+  return `${sign}${Math.round(a)}`
+}

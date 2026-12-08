@@ -57,7 +57,7 @@ export function LeavePage() {
         <Panel>
           <PanelHeader title="Waiting for a decision" meta="Kelly decides the promoters, the warehouse and Finance; Davy decides Kelly and Chloe, and covers for Kelly when Kelly is away." />
           <Rule />
-          <ul className="px-4 sm:px-5">
+          <ul className="px-5 sm:px-6">
             {pending.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing waiting.</li>}
             {pending.map((l) => (
               <LeaveDecision key={l.id} req={l} ctx={ctx} readOnly={!decidable(l.personId)} />
@@ -98,7 +98,7 @@ export function LeavePage() {
                 <tr>
                   <th className="sticky left-0 z-10 w-[150px] bg-surface text-left text-[11px] font-medium text-ink-3">Person</th>
                   {days.map((d) => (
-                    <th key={d} className={`w-7 text-center text-[10px] font-medium ${d === ctx.today ? 'text-primary' : 'text-ink-3'}`}>
+                    <th key={d} className={`w-7 text-center text-[10px] font-medium ${d === ctx.today ? 'text-honey-ink' : 'text-ink-3'}`}>
                       {dayName(d)[0]}
                       <br />
                       {Number(d.slice(8))}
@@ -110,7 +110,7 @@ export function LeavePage() {
                 {groupPeople.map((p) => (
                   <tr key={p.id}>
                     <td className="sticky left-0 z-10 truncate bg-surface pr-2 text-[12px] text-ink">
-                      <Link to={`/people/${p.id}`} className="hover:text-primary">
+                      <Link to={`/people/${p.id}`} className="hover:text-honey-ink">
                         {p.name}
                       </Link>
                     </td>
@@ -126,7 +126,7 @@ export function LeavePage() {
                           key={d}
                           title={l ? `${LEAVE_TYPES[l.type].label}${wait ? ' (waiting)' : ''}` : hol ? hol.name : off ? 'Not working' : ''}
                           className={`h-6 w-7 rounded-[4px] text-center text-[9.5px] font-semibold ${
-                            ok ? 'bg-s3 text-white' : wait ? 'hatch text-warn' : hol ? 'bg-s3/15 text-s3' : off ? 'bg-sunken' : 'bg-surface-2'
+                            ok ? 'bg-info text-white' : wait ? 'hatch text-warn' : hol ? 'bg-info-soft text-info' : off ? 'bg-sunken' : 'bg-surface-2'
                           }`}
                         >
                           {l ? LEAVE_TYPES[l.type].short : hol ? 'PH' : ''}
@@ -155,7 +155,7 @@ export function LeavePage() {
                   ))}
                 </Select>
                 <button
-                  className="text-[12px] font-medium text-primary"
+                  className="text-[12px] font-medium text-honey-ink"
                   onClick={() =>
                     downloadCsv(
                       `Leave balances ${year}.csv`,
@@ -184,7 +184,7 @@ export function LeavePage() {
                   key: 'n',
                   header: 'Name',
                   render: (p) => (
-                    <Link to={`/people/${p.id}`} className="flex items-center gap-2 hover:text-primary">
+                    <Link to={`/people/${p.id}`} className="flex items-center gap-2 hover:text-honey-ink">
                       <Avatar person={p} size="xs" /> {p.name}
                     </Link>
                   ),

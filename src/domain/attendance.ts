@@ -225,3 +225,15 @@ export function monthSummary(days: AttendanceDay[]): MonthAttendance {
   }
   return s
 }
+
+/**
+ * Time at work on a day: from the clock in to the clock out, or to `nowMin`
+ * while still in, less the shift's break once the day runs past five hours.
+ */
+export function workedMinutes(day: AttendanceDay, nowMin?: number): number {
+  if (!day.in) return 0
+  const end = day.out ? clockToMin(day.out) : (nowMin ?? clockToMin(day.in))
+  const span = Math.max(0, end - clockToMin(day.in))
+  const breakMin = clockToMin(day.end) - clockToMin(day.start) - day.paidHours * 60
+  return Math.max(0, span - (span > 5 * 60 ? breakMin : 0))
+}

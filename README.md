@@ -13,7 +13,7 @@ Nothing is sent anywhere. The people's names, usernames, roles and towns are Leg
 ```bash
 npm install
 npm run dev      # http://localhost:5181
-npm test         # 158 tests over the rules
+npm test         # 166 tests over the rules
 npm run build    # type check and production build into dist/
 ```
 
@@ -43,7 +43,7 @@ paid, then open a payslip.
 - **Attendance**: today's board, overtime and missing clock outs to decide, timesheets.
 - **Leave**: 8, 12 or 16 days annual and 14, 18 or 22 days sick by service; 60 days hospitalisation; 98 maternity; 7 paternity; a replacement day for each public holiday worked. Each state's public holidays for 2026 and 2027.
 - **Claims**: mileage at RM 0.60 a km, parking, tolls, clinic visits; repaid with the next pay, never taxed.
-- **Payroll**: monthly runs (Finance sends, the Managing Director approves, Finance pays); EPF by the Third Schedule; SOCSO and EIS by band with the RM 6,000 ceiling; PCB by LHDN's monthly formula with year to date; HRDF; payslips; CSV for accounting and a bank file; the EA figures.
+- **Payroll**: person by person (the month's hours on a calendar beside the person's papers), monthly runs (Finance sends, the Managing Director approves, Finance pays); EPF by the Third Schedule; SOCSO and EIS by band with the RM 6,000 ceiling; PCB by LHDN's monthly formula with year to date; HRDF; payslips; CSV for accounting and a bank file; the EA figures.
 - **Joining and leaving** checklists, **training**, **notices** with read counts, **reports**, an **activity log** that never records an amount of pay, and **settings**.
 
 ## How it is built

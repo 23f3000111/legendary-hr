@@ -12,7 +12,7 @@ import { useCtx } from '../../lib/hooks'
 import { ROLE_LABEL } from '../../data/people'
 import { formatDate, formatStamp } from '../../domain/dates'
 
-/** Who can sign in. Real passwords arrive with the shared server; the demo follows the CRM's rule. */
+/** Who can sign in. Real passwords arrive with the shared server; the demo has one password of its own. */
 export function LoginsPage() {
   const s = useData()
   const me = useMe()!
@@ -25,7 +25,7 @@ export function LoginsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <PageHeader title="Logins" meta="Usernames match the CRM. A login opens on the person's first day and closes the day after they leave." />
+      <PageHeader title="Logins" meta="A login opens on the person's first day and closes the day after they leave." />
       <Notice icon="info">
         This demo has no server, so nobody's password is stored. Every demo login uses the password hrdemo2026.
       </Notice>

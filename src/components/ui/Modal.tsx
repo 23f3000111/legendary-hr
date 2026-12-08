@@ -47,7 +47,7 @@ export function Modal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-ink/35 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#1E1B16]/30 backdrop-blur-[3px]"
           />
           <motion.div
             role="dialog"
@@ -57,21 +57,20 @@ export function Modal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.99 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative flex max-h-[86vh] w-full ${width} flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift`}
+            className={`relative flex max-h-[86vh] w-full ${width} flex-col overflow-hidden rounded-card bg-surface shadow-lift`}
           >
-            <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
+            <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-2">
               <div className="min-w-0">
-                <h2 className="font-display text-[18px] font-semibold leading-tight tracking-tight">
+                <h2 className="font-display text-[22px] font-light leading-tight tracking-[-0.015em]">
                   {title}
                 </h2>
-                {subtitle && <p className="mt-1 text-[12.5px] text-ink-2">{subtitle}</p>}
+                {subtitle && <p className="mt-1 text-[13px] text-ink-3">{subtitle}</p>}
               </div>
-              <IconButton name="x" label="Close" onClick={onClose} className="-mr-1 -mt-1" />
+              <IconButton name="x" label="Close" onClick={onClose} className="-mr-2 -mt-1 bg-sunken" />
             </header>
-            <div className="rule mx-5" />
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
             {footer && (
-              <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-2 px-5 py-3">
+              <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line/70 px-6 py-4">
                 {footer}
               </footer>
             )}

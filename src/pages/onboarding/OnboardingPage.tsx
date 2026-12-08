@@ -39,7 +39,7 @@ function Checklist({ j }: { j: Journey }) {
       <div className="flex flex-wrap items-center gap-3 px-4 pt-4 sm:px-5">
         <Avatar person={p} size="lg" />
         <div className="min-w-0 flex-1">
-          <Link to={`/people/${p.id}`} className="font-display text-[16px] font-semibold text-ink hover:text-primary">
+          <Link to={`/people/${p.id}`} className="font-display text-[16px] font-semibold text-ink hover:text-honey-ink">
             {p.name}
           </Link>
           <p className="text-[12px] text-ink-3">
@@ -150,7 +150,7 @@ export function OnboardingPage() {
                       disabled={!can.managePeople || t.date > ctx.today}
                       onClick={() => act(s.markAttended(t.id, id, !there), there ? `${p.name} marked as not attended.` : `${p.name} marked as attended.`)}
                       className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[12px] transition-colors ${
-                        there ? 'border-good/40 bg-good/8 text-ink' : 'border-line text-ink-3'
+                        there ? 'border-good/30 bg-good-soft text-ink' : 'border-line text-ink-3'
                       } disabled:cursor-default`}
                     >
                       <Avatar person={p} size="xs" />

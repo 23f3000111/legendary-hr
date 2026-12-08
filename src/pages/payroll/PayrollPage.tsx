@@ -17,17 +17,18 @@ import { runTotals } from '../../domain/payroll'
 import { addMonths, formatDate, formatMonth, yearOf } from '../../domain/dates'
 import { rm, rmWhole, round2 } from '../../domain/money'
 import { RUN_WORD } from '../../lib/labels'
+import { PersonPay } from './PersonPay'
 import { downloadCsv } from '../../lib/csv'
 import type { PayLine } from '../../domain/types'
 
-type Tab = 'runs' | 'statutory' | 'year'
+type Tab = 'people' | 'runs' | 'statutory' | 'year'
 
 export function PayrollPage() {
   const s = useData()
   const ctx = useCtx()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const tab = (params.get('tab') as Tab) ?? 'runs'
+  const tab = (params.get('tab') as Tab) ?? 'people'
   const [year, setYear] = useState(yearOf(ctx.today))
   const runs = [...s.runs].sort((a, b) => b.month.localeCompare(a.month))
   const pay = payByMonth(s, ctx, year)
@@ -50,11 +51,16 @@ export function PayrollPage() {
         value={tab}
         onChange={(t) => setParams({ tab: t })}
         items={[
+          { value: 'people', label: 'Person by person' },
           { value: 'runs', label: 'Pay runs' },
           { value: 'statutory', label: 'EPF, SOCSO, EIS, PCB' },
           { value: 'year', label: 'Year end (EA)' },
         ]}
       />
+
+      {tab === 'people' && (
+        <PersonPay ctx={ctx} personId={params.get('person')} onPerson={(id) => setParams({ tab: 'people', person: id }, { replace: true })} />
+      )}
 
       {tab === 'runs' && (
         <>
@@ -184,7 +190,7 @@ export function PayrollPage() {
               rowKey={(p) => p.id}
               dense
               columns={[
-                { key: 'n', header: 'Name', render: (p) => <Link to={`/people/${p.id}`} className="hover:text-primary">{p.name}</Link> },
+                { key: 'n', header: 'Name', render: (p) => <Link to={`/people/${p.id}`} className="hover:text-honey-ink">{p.name}</Link> },
                 { key: 'g', header: 'Total pay', align: 'right', render: (p) => <span className="readout">{rm(yearLines(p.id)?.ytd.gross ?? 0)}</span> },
                 { key: 'e', header: 'EPF', align: 'right', render: (p) => <span className="readout">{rm(yearLines(p.id)?.ytd.epfEe ?? 0)}</span> },
                 { key: 's', header: 'SOCSO', align: 'right', render: (p) => <span className="readout">{rm(yearLines(p.id)?.ytd.socsoEe ?? 0)}</span> },

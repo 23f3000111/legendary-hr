@@ -2,7 +2,7 @@ import { forwardRef } from 'react'
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const base =
-  'rounded-xl border border-line bg-surface px-3 text-ink placeholder:text-ink-3 transition-colors duration-200 hover:border-line-strong focus:border-primary/60'
+  'border border-line-strong/70 bg-surface text-ink placeholder:text-ink-3 transition-colors duration-200 hover:border-line-strong focus:border-ink/45'
 
 /** Full width unless the caller gives a width of its own: two width classes fight, and w-full wins. */
 const control = (className: string) => `${base} ${/(^|\s)(w|min-w|max-w)-/.test(className) ? '' : 'w-full'}`
@@ -37,11 +37,11 @@ export function Field({
 /** Forwards its ref, so a screen can focus it — the sign-in code box does. */
 export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function TextInput({ className = '', ...rest }, ref) {
-    return <input ref={ref} className={`${control(className)} h-10 text-[14px] ${className}`} {...rest} />
+    return <input ref={ref} className={`${control(className)} h-10 rounded-full px-4 text-[14px] ${className}`} {...rest} />
   },
 )
 
-/** Money and counts are read column-wise, so they are set in the mono face. */
+/** Money and counts are read column-wise, so they are set in tabular figures. */
 export function NumberInput({
   prefix,
   className = '',
@@ -50,14 +50,14 @@ export function NumberInput({
   return (
     <div className="relative">
       {prefix && (
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[13px] text-ink-3">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[13px] text-ink-3">
           {prefix}
         </span>
       )}
       <input
         type="number"
         inputMode="decimal"
-        className={`${control(className)} readout h-10 text-[14px] ${prefix ? 'pl-11' : ''} ${className}`}
+        className={`${control(className)} readout h-10 rounded-full px-4 text-[14px] ${prefix ? 'pl-12' : ''} ${className}`}
         {...rest}
       />
     </div>
@@ -65,7 +65,7 @@ export function NumberInput({
 }
 
 export function TextArea({ className = '', ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={`${control(className)} min-h-[84px] py-2.5 text-[14px] ${className}`} {...rest} />
+  return <textarea className={`${control(className)} min-h-[84px] rounded-[18px] px-4 py-2.5 text-[14px] ${className}`} {...rest} />
 }
 
 export function Select({
@@ -74,7 +74,7 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={`${control(className)} h-10 text-[14px] ${className}`} {...rest}>
+    <select className={`${control(className)} h-10 rounded-full pl-4 pr-8 text-[14px] ${className}`} {...rest}>
       {children}
     </select>
   )
@@ -93,7 +93,7 @@ export function SegmentedControl<T extends string>({
   size?: 'sm' | 'md'
 }) {
   return (
-    <div role="radiogroup" className="inline-flex rounded-xl border border-line bg-sunken p-0.5">
+    <div role="radiogroup" className="inline-flex rounded-full bg-surface/80 p-1 ring-1 ring-line">
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -102,11 +102,11 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`rounded-[10px] font-medium transition-all duration-200 ease-luxe ${
-              size === 'sm' ? 'px-2.5 py-1 text-[11.5px]' : 'px-3 py-1.5 text-[12.5px]'
+            className={`rounded-full font-medium transition-all duration-200 ease-luxe ${
+              size === 'sm' ? 'px-3 py-1 text-[12px]' : 'px-3.5 py-1.5 text-[13px]'
             } ${
               active
-                ? 'bg-grad-command text-white shadow-glow'
+                ? 'bg-primary text-on-primary'
                 : 'text-ink-2 hover:text-ink'
             }`}
           >
@@ -135,9 +135,9 @@ export function ChipToggle({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] transition-all duration-200 ease-luxe ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] transition-all duration-200 ease-luxe ${
         active
-          ? 'border-primary/45 bg-primary/10 text-primary'
+          ? 'border-primary bg-primary text-on-primary'
           : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink'
       }`}
     >

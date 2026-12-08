@@ -1,25 +1,25 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'honey'
 type Size = 'sm' | 'md'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-sans font-medium transition-all duration-200 ease-luxe disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap'
+  'inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium transition-all duration-200 ease-luxe disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap active:scale-[0.98]'
 
 const variants: Record<Variant, string> = {
-  // The command gradient is scarce — only the action that moves the workflow on.
-  primary:
-    'bg-grad-command text-white shadow-glow hover:brightness-110 active:brightness-95',
-  secondary:
-    'border border-line-strong bg-surface text-ink hover:border-primary/45 hover:bg-surface-2',
+  // A black pill: the action that moves the work on. Honey inside a dark card.
+  primary: 'bg-primary text-on-primary shadow-glow hover:bg-primary/85',
+  secondary: 'border border-line-strong bg-surface text-ink hover:border-ink/35 hover:bg-surface-2',
   ghost: 'text-ink-2 hover:bg-sunken hover:text-ink',
-  danger: 'border border-critical/30 bg-critical/8 text-critical hover:bg-critical/15',
+  danger: 'border border-critical/30 bg-critical-soft text-critical hover:border-critical/55',
+  // The accent pill, for the one bright thing on a card.
+  honey: 'bg-honey text-[#1E1B16] hover:brightness-105',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 text-[12.5px]',
-  md: 'h-10 px-4 text-[13.5px]',
+  sm: 'h-8 px-3.5 text-[13px]',
+  md: 'h-10 px-5 text-[14px]',
 }
 
 /** A button's look, for a link that must be a link (a download) but read as a button. */
@@ -60,7 +60,7 @@ export function IconButton({
     <button
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-2 transition-colors duration-200 hover:bg-sunken hover:text-ink ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-2 transition-colors duration-200 hover:bg-sunken hover:text-ink ${className}`}
       {...rest}
     >
       <Icon name={name} className="h-4 w-4" />

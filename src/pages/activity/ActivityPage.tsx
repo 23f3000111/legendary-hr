@@ -71,7 +71,7 @@ export function ActivityPage() {
             ))}
           </Select>
         </div>
-        <ul className="divide-y divide-line/70 px-4 sm:px-5">
+        <ul className="divide-y divide-line/70 px-5 sm:px-6">
           {rows.slice(0, shown).map((a) => {
             const p = personOf(s, a.actorId)
             return (

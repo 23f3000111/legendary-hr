@@ -4,7 +4,7 @@ import { Icon, type IconName } from './icons'
 export interface Column<T> {
   key: string
   header: string
-  /** Numbers sit right and wear the mono face so columns read down cleanly. */
+  /** Numbers sit right in tabular figures so columns read down cleanly. */
   align?: 'left' | 'right'
   width?: string
   render: (row: T) => ReactNode
@@ -42,15 +42,15 @@ export function DataTable<T>({
       {/* `w-max` lets the declared column widths decide, so a narrow screen
           scrolls the table instead of crushing every cell; `min-w-full` keeps
           it filling the panel on a wide one. */}
-      <table className="w-max min-w-full border-collapse">
+      <table className="w-max min-w-full border-separate border-spacing-0">
         <thead>
-          <tr className="border-b border-line">
+          <tr>
             {columns.map((c) => (
               <th
                 key={c.key}
                 scope="col"
                 style={{ width: c.width }}
-                className={`pb-2 text-[10px] font-semibold uppercase tracking-wide2 text-ink-3 ${
+                className={`border-b border-line pb-2.5 pr-4 text-[12px] font-normal text-ink-3 first:pl-3 last:pr-3 ${
                   c.align === 'right' ? 'text-right' : 'text-left'
                 }`}
               >
@@ -75,16 +75,14 @@ export function DataTable<T>({
                     }
                   : undefined
               }
-              className={`border-b border-line/70 last:border-0 ${
-                onRowClick ? 'cursor-pointer transition-colors duration-150 hover:bg-sunken/70' : ''
-              }`}
+              className={`group ${onRowClick ? 'cursor-pointer' : ''}`}
             >
               {columns.map((c) => (
                 <td
                   key={c.key}
-                  className={`${dense ? 'py-2' : 'py-2.5'} pr-4 text-[13px] last:pr-0 ${
-                    c.align === 'right' ? 'text-right' : 'text-left'
-                  }`}
+                  className={`${dense ? 'py-2' : 'py-3'} border-b border-line/60 pr-4 text-[13.5px] transition-colors duration-150 first:pl-3 last:pr-3 group-last:border-transparent ${
+                    onRowClick ? 'group-hover:bg-honey-soft/45 group-focus-visible:bg-honey-soft/45 first:rounded-l-2xl last:rounded-r-2xl' : ''
+                  } ${c.align === 'right' ? 'text-right' : 'text-left'}`}
                 >
                   {c.render(row)}
                 </td>
@@ -94,11 +92,11 @@ export function DataTable<T>({
         </tbody>
         {hasTotal && (
           <tfoot>
-            <tr className="border-t border-line">
+            <tr>
               {columns.map((c, i) => (
                 <td
                   key={c.key}
-                  className={`${dense ? 'py-2' : 'py-2.5'} pr-4 text-[13px] font-semibold last:pr-0 ${
+                  className={`${dense ? 'py-2' : 'py-3'} border-t border-line pr-4 text-[13.5px] font-medium first:pl-3 last:pr-3 ${
                     c.align === 'right' ? 'readout text-right text-ink' : 'text-left text-ink-2'
                   }`}
                 >
@@ -130,11 +128,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-sunken text-ink-3">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-honey-soft text-ink">
         <Icon name={icon} className="h-5 w-5" />
       </div>
-      <p className="font-display text-[15px] font-semibold text-ink">{title}</p>
-      <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-ink-3">{body}</p>
+      <p className="font-display text-[17px] font-normal text-ink">{title}</p>
+      <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-ink-3">{body}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   )

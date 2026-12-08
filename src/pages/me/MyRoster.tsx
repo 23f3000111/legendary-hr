@@ -34,9 +34,9 @@ export function cellWords(cell: RosterCell): { title: string; detail: string; to
 }
 
 const look = {
-  shift: 'border-primary/25 bg-primary/5',
+  shift: 'border-ink/30 bg-honey-soft/50',
   rest: 'border-line bg-surface-2',
-  leave: 'border-s3/30 bg-s3/5',
+  leave: 'border-info/25 bg-info-soft',
   off: 'border-line bg-surface-2',
 }
 
@@ -53,11 +53,11 @@ export function WeekStrip({ person, monday, ctx }: { person: Person; monday: str
         const cell = cellOf(s, person.id, d)
         const w = cellWords(cell)
         return (
-          <div key={d} className={`rounded-xl border px-2.5 py-2 ${look[w.tone]} ${d === ctx.today ? 'ring-2 ring-primary/40' : ''}`}>
-            <p className={`text-[11px] font-medium ${d === ctx.today ? 'text-primary' : 'text-ink-3'}`}>{d === ctx.today ? 'Today' : formatDay(d)}</p>
+          <div key={d} className={`rounded-xl border px-2.5 py-2 ${look[w.tone]} ${d === ctx.today ? 'ring-2 ring-ink/40' : ''}`}>
+            <p className={`text-[11px] font-medium ${d === ctx.today ? 'text-honey-ink' : 'text-ink-3'}`}>{d === ctx.today ? 'Today' : formatDay(d)}</p>
             <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-ink">{w.title}</p>
             {w.detail && <p className="text-[11px] text-ink-3">{w.detail}</p>}
-            {cell.kind === 'shift' && cell.holiday && <p className="mt-0.5 text-[10.5px] text-s3">{cell.holiday}</p>}
+            {cell.kind === 'shift' && cell.holiday && <p className="mt-0.5 text-[10.5px] text-info">{cell.holiday}</p>}
           </div>
         )
       })}

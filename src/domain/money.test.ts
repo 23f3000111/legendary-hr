@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ceilTo, rm, rmWhole, round2 } from './money'
+import { ceilTo, compact, rm, rmWhole, round2 } from './money'
 
 describe('rounding', () => {
   it('rounds to the sen', () => {
@@ -24,5 +24,15 @@ describe('ringgit', () => {
     expect(rm(0)).toBe('RM 0.00')
     expect(rm(-45)).toBe('−RM 45.00')
     expect(rmWhole(1234.5)).toBe('RM 1,235')
+  })
+})
+
+describe('a large amount, short', () => {
+  it('reads in thousands and millions, to the precision a headline needs', () => {
+    expect(compact(640.4)).toBe('640')
+    expect(compact(98_432)).toBe('98.4k')
+    expect(compact(130_809.77)).toBe('131k')
+    expect(compact(1_430_583.52)).toBe('1.43m')
+    expect(compact(-2_500)).toBe('−2.5k')
   })
 })

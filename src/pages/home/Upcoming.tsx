@@ -93,7 +93,7 @@ export function UpcomingPanel({ ctx, show = ['joiners', 'probation', 'papers', '
       {rows.length === 0 ? (
         <p className="px-5 py-6 text-[12.5px] text-ink-3">Nothing coming up that needs a hand.</p>
       ) : (
-        <ul className="divide-y divide-line/70 px-4 sm:px-5">{rows.map((r) => <li key={r.key}>{r.node}</li>)}</ul>
+        <ul className="divide-y divide-line/70 px-5 sm:px-6">{rows.map((r) => <li key={r.key}>{r.node}</li>)}</ul>
       )}
     </Panel>
   )
@@ -116,7 +116,7 @@ function Row({
 }) {
   const s = useData()
   const p = person ? personOf(s, person) : undefined
-  const ring = { active: 'bg-primary/10 text-primary', warn: 'bg-warn/10 text-warn', critical: 'bg-critical/10 text-critical', neutral: 'bg-sunken text-ink-3' }[tone]
+  const ring = { active: 'bg-honey-soft/50 text-honey-ink', warn: 'bg-warn-soft text-warn', critical: 'bg-critical-soft text-critical', neutral: 'bg-sunken text-ink-3' }[tone]
   const inner = (
     <div className="flex items-start gap-3 py-2.5">
       {p ? (

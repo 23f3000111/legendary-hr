@@ -234,7 +234,7 @@ export function RunPage() {
                       e.stopPropagation()
                       navigate(`/payroll/${month}/${l.personId}`)
                     }}
-                    className="text-[11.5px] font-medium text-primary hover:text-primary-deep"
+                    className="text-[11.5px] font-medium text-honey-ink hover:text-honey-ink-deep"
                   >
                     Payslip
                   </button>

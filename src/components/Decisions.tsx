@@ -52,7 +52,7 @@ function Who({ personId, line }: { personId: string; line: string }) {
     <div className="flex min-w-0 items-center gap-2.5">
       <Avatar person={p} size="sm" />
       <div className="min-w-0">
-        <Link to={`/people/${p.id}`} className="block truncate text-[13px] font-medium text-ink hover:text-primary">
+        <Link to={`/people/${p.id}`} className="block truncate text-[13px] font-medium text-ink hover:text-honey-ink">
           {p.name}
         </Link>
         <p className="truncate text-[11.5px] text-ink-3">{line}</p>
@@ -142,7 +142,7 @@ export function LeaveDecision({ req, ctx, readOnly = false }: { req: LeaveReques
         )}
       </div>
       {gaps.length > 0 && (
-        <p className="ml-[38px] flex items-start gap-1.5 rounded-lg bg-warn/8 px-2.5 py-1.5 text-[11.5px] text-warn">
+        <p className="ml-[38px] flex items-start gap-1.5 rounded-lg bg-warn-soft px-2.5 py-1.5 text-[11.5px] text-warn">
           <Icon name="alert" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             {req.type === 'sick' || req.type === 'hospital'
@@ -252,7 +252,7 @@ export function RunDecision({ run, ctx }: { run: PayRun; ctx: Ctx }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 py-3 last:border-0">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-grad-command text-white">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-white">
           <Icon name="coins" className="h-3.5 w-3.5" />
         </span>
         <div className="min-w-0">

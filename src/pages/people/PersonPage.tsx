@@ -144,11 +144,11 @@ function PayTab({ person }: { person: Person }) {
       <Panel>
         <PanelHeader title="Payslips" />
         <Rule />
-        <ul className="divide-y divide-line/70 px-4 sm:px-5">
+        <ul className="divide-y divide-line/70 px-5 sm:px-6">
           {slips.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">No payslips yet.</li>}
           {slips.map((l) => (
             <li key={l.month}>
-              <Link to={`/payroll/${l.month}/${person.id}`} className="flex justify-between py-2.5 text-[12.5px] hover:text-primary">
+              <Link to={`/payroll/${l.month}/${person.id}`} className="flex justify-between py-2.5 text-[12.5px] hover:text-honey-ink">
                 <span>{formatMonth(l.month)}</span>
                 <span className="readout">{rm(l.net)}</span>
               </Link>
@@ -275,7 +275,7 @@ function PapersTab({ person }: { person: Person }) {
         }
       />
       <Rule />
-      <ul className="divide-y divide-line/70 px-4 sm:px-5">
+      <ul className="divide-y divide-line/70 px-5 sm:px-6">
         {docs.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">No papers on file.</li>}
         {docs.map((d) => {
           const left = d.expiresOn ? daysBetween(ctx.today, d.expiresOn) : null
@@ -440,7 +440,7 @@ export function PersonPage() {
             <Panel>
               <PanelHeader title="Training" />
               <Rule />
-              <ul className="divide-y divide-line/70 px-4 sm:px-5">
+              <ul className="divide-y divide-line/70 px-5 sm:px-6">
                 {sessions.map((t) => (
                   <li key={t.id} className="flex justify-between gap-3 py-2.5 text-[12.5px]">
                     <span className="text-ink">{t.title}</span>
@@ -498,7 +498,7 @@ export function PersonPage() {
         <Panel>
           <PanelHeader title="What changed for this person" />
           <Rule />
-          <ul className="divide-y divide-line/70 px-4 sm:px-5">
+          <ul className="divide-y divide-line/70 px-5 sm:px-6">
             {lines.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing logged yet.</li>}
             {lines.map((a) => (
               <li key={a.id} className="py-2.5">

@@ -10,7 +10,7 @@ export interface Series {
 }
 
 /**
- * Monthly bars. One series wears the brand teal; two or more stack, in the
+ * Monthly bars. One series wears ink; two or more stack, in the
  * validated categorical order, with a legend above and a 2px surface gap
  * between segments. Hover any month for its figures; "Figures" shows them all.
  */
@@ -37,7 +37,7 @@ export function MonthBars<T extends { month: string }>({
     if (!active || !payload?.length) return null
     const total = payload.reduce((a, p) => a + Number(p.value ?? 0), 0)
     return (
-      <div className="rounded-xl border border-line bg-surface px-3 py-2 text-[12px] shadow-lift">
+      <div className="rounded-[16px] bg-surface px-3.5 py-2.5 text-[12px] shadow-lift ring-1 ring-line/70">
         <p className="mb-1 font-medium text-ink">{formatMonth(String(label))}</p>
         {[...payload].reverse().map((p) => (
           <p key={String(p.dataKey)} className="flex items-center justify-between gap-4 text-ink-2">
@@ -73,32 +73,32 @@ export function MonthBars<T extends { month: string }>({
       <div style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
-            <CartesianGrid vertical={false} stroke="#D8E5E3" strokeDasharray="0" strokeOpacity={0.7} />
+            <CartesianGrid vertical={false} stroke="#EAE3D4" strokeDasharray="0" />
             <XAxis
               dataKey="month"
               tickFormatter={(m: string) => monthShort(m)}
-              tick={{ fill: '#7F98A0', fontSize: 11 }}
+              tick={{ fill: '#7A7262', fontSize: 11.5 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               tickFormatter={(n: number) => tick(n)}
-              tick={{ fill: '#7F98A0', fontSize: 11 }}
+              tick={{ fill: '#7A7262', fontSize: 11.5 }}
               axisLine={false}
               tickLine={false}
               width={52}
             />
-            <Tooltip content={<Tip />} cursor={{ fill: 'rgba(15,118,110,0.06)' }} />
+            <Tooltip content={<Tip />} cursor={{ fill: 'rgba(240,178,60,0.12)' }} />
             {series.map((s, i) => (
               <Bar
                 key={s.key}
                 dataKey={s.key}
                 stackId={stacked ? 'a' : undefined}
                 fill={s.color}
-                stroke="#FFFFFF"
+                stroke="#FFFDF9"
                 strokeWidth={stacked ? 2 : 0}
                 radius={i === series.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
-                maxBarSize={34}
+                maxBarSize={24}
                 isAnimationActive={false}
               />
             ))}
@@ -107,7 +107,7 @@ export function MonthBars<T extends { month: string }>({
       </div>
       {table && (
         <div className="mt-2">
-          <button onClick={() => setShowTable((v) => !v)} className="text-[11.5px] font-medium text-primary hover:text-primary-deep">
+          <button onClick={() => setShowTable((v) => !v)} className="text-[12px] font-medium text-honey-ink underline-offset-2 hover:underline">
             {showTable ? 'Hide the figures' : 'Show the figures'}
           </button>
           {showTable && (
@@ -157,6 +157,11 @@ export function compact(n: number): string {
   return String(Math.round(n))
 }
 
-/** The validated categorical set, in its fixed order. */
-export const SERIES = ['#0369A1', '#EA580C', '#2563EB', '#E11D48', '#5B21B6', '#059669']
-export const BRAND_TEAL = '#0F766E'
+/**
+ * The validated categorical set, in its fixed order (rose, amber, iris,
+ * vetiver, marine, leather): adjacent CVD ΔE 14.2, normal-vision ΔE 19.9,
+ * every slot at least 3:1 on the #FFFDF9 card.
+ */
+export const SERIES = ['#C0436C', '#BF840C', '#7D4E9F', '#6A8A1F', '#2F67B1', '#B9532F']
+/** A single series wears ink. */
+export const INK = '#1E1B16'

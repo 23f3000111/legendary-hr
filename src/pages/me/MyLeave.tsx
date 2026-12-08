@@ -97,7 +97,7 @@ export function MyLeave() {
       <Panel>
         <PanelHeader title={`Public holidays in ${STATE_NAME[me.state]}`} meta="The next three months, for the state your work is in." />
         <Rule />
-        <ul className="divide-y divide-line/70 px-4 sm:px-5">
+        <ul className="divide-y divide-line/70 px-5 sm:px-6">
           {holidays.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">None in the next three months.</li>}
           {holidays.map((h) => (
             <li key={h.date} className="flex justify-between py-2.5 text-[12.5px]">

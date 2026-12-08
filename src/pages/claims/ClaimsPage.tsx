@@ -68,7 +68,7 @@ export function ClaimsPage() {
         <Panel>
           <PanelHeader title="Waiting for a decision" />
           <Rule />
-          <ul className="px-4 sm:px-5">
+          <ul className="px-5 sm:px-6">
             {waiting.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing waiting.</li>}
             {waiting.map((c) => (
               <ClaimDecision key={c.id} claim={c} readOnly={!decidable(c.personId)} />
@@ -112,7 +112,7 @@ export function ClaimsPage() {
                   render: (c) => {
                     const p = personOf(s, c.personId)!
                     return (
-                      <Link to={`/people/${p.id}`} className="flex items-center gap-2 hover:text-primary">
+                      <Link to={`/people/${p.id}`} className="flex items-center gap-2 hover:text-honey-ink">
                         <Avatar person={p} size="xs" /> {p.name}
                       </Link>
                     )

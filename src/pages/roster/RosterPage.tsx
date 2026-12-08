@@ -43,15 +43,15 @@ function Chip({ cell, town }: { cell: RosterCell; town: Town }) {
           {cell.pendingLeave ? ', leave asked' : ''}
         </span>
         {(cell.edited || cell.restDay) && (
-          <span className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${cell.restDay ? 'bg-warn' : 'bg-primary'}`} title={cell.restDay ? 'On a rest day' : 'Changed by hand'} />
+          <span className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${cell.restDay ? 'bg-warn' : 'bg-honey'}`} title={cell.restDay ? 'On a rest day' : 'Changed by hand'} />
         )}
       </span>
     )
   }
   if (cell.kind === 'leave') {
     return (
-      <span className="block rounded-lg border border-s3/30 bg-s3/8 px-2 py-1.5">
-        <span className="block truncate text-[11.5px] font-medium text-s3">{LEAVE_TYPES[cell.type].label}</span>
+      <span className="block rounded-lg border border-info/25 bg-info-soft px-2 py-1.5">
+        <span className="block truncate text-[11.5px] font-medium text-info">{LEAVE_TYPES[cell.type].label}</span>
         <span className="block truncate text-[10.5px] text-ink-3">{cell.pending ? 'MC with Kelly' : cell.underlying ? `${storeById(cell.underlying.storeId)?.shortName} empty` : 'Off'}</span>
       </span>
     )
@@ -96,7 +96,7 @@ function CellEditor({
                 key={store.id + sh.code}
                 disabled={here}
                 onClick={() => set({ kind: 'shift', storeId: store.id, shift: sh.code }, `${person.name} is on ${store.shortName} ${sh.label} for ${formatDay(date)}.`)}
-                className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${here ? 'border-primary/40 bg-primary/5' : 'border-line hover:border-primary/30 hover:bg-sunken/60'}`}
+                className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${here ? 'border-ink/30 bg-honey-soft/50' : 'border-line hover:border-ink/30 hover:bg-sunken/60'}`}
                 style={{ borderLeft: `3px solid ${storeColor(town, store.id)}` }}
               >
                 <span className="min-w-0 flex-1">
@@ -225,9 +225,9 @@ export function RosterPage() {
                 {week.days.map((d) => {
                   const h = holidayFor(s, TOWN_STATE[town], d)
                   return (
-                    <th key={d} className={`text-left text-[11px] font-medium ${d === ctx.today ? 'text-primary' : 'text-ink-3'}`}>
+                    <th key={d} className={`text-left text-[11px] font-medium ${d === ctx.today ? 'text-honey-ink' : 'text-ink-3'}`}>
                       {d === ctx.today ? 'Today' : `${dayName(d)} ${Number(d.slice(8))}`}
-                      {h && <span className="block truncate text-[10px] font-normal text-s3">{h.name}</span>}
+                      {h && <span className="block truncate text-[10px] font-normal text-info">{h.name}</span>}
                     </th>
                   )
                 })}
@@ -239,7 +239,7 @@ export function RosterPage() {
                   <td className="pr-2">
                     <Link to={`/people/${p.id}`} className="flex items-center gap-2">
                       <Avatar person={p} size="xs" />
-                      <span className="truncate text-[12px] font-medium text-ink hover:text-primary">{p.name}</span>
+                      <span className="truncate text-[12px] font-medium text-ink hover:text-honey-ink">{p.name}</span>
                     </Link>
                   </td>
                   {week.days.map((d) => {
@@ -277,11 +277,11 @@ export function RosterPage() {
                       return (
                         <td key={d}>
                           {short && editable && d >= ctx.today ? (
-                            <button onClick={() => setFill({ town, date: d, storeId: st.id, shift: sh.code })} className="readout w-full rounded-md bg-critical/10 px-2 py-1 text-left text-[11.5px] font-semibold text-critical hover:bg-critical/15">
+                            <button onClick={() => setFill({ town, date: d, storeId: st.id, shift: sh.code })} className="readout w-full rounded-md bg-critical-soft px-2 py-1 text-left text-[11.5px] font-semibold text-critical hover:bg-critical-soft">
                               {c.people.length} of {c.need} · fill
                             </button>
                           ) : (
-                            <span className={`readout block rounded-md px-2 py-1 text-[11.5px] ${short ? 'bg-critical/10 font-semibold text-critical' : 'text-ink-2'}`}>
+                            <span className={`readout block rounded-md px-2 py-1 text-[11.5px] ${short ? 'bg-critical-soft font-semibold text-critical' : 'text-ink-2'}`}>
                               {c.people.length} of {c.need}
                             </span>
                           )}
@@ -300,7 +300,7 @@ export function RosterPage() {
         <Panel>
           <PanelHeader title="Shifts short this week" meta={uncovered.length ? 'From today on. Fill each from the people free that day.' : 'Every shift from today on has its people.'} />
           <Rule />
-          <ul className="divide-y divide-line/70 px-4 sm:px-5">
+          <ul className="divide-y divide-line/70 px-5 sm:px-6">
             {uncovered.map((i) => (
               <li key={i.text} className="flex items-center justify-between gap-3 py-2.5 text-[12.5px]">
                 <span className="text-ink">{i.text}</span>
@@ -316,7 +316,7 @@ export function RosterPage() {
         <Panel>
           <PanelHeader title="Worth a look" meta="Rest days worked and anyone without a rest day." />
           <Rule />
-          <ul className="divide-y divide-line/70 px-4 sm:px-5">
+          <ul className="divide-y divide-line/70 px-5 sm:px-6">
             {others.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing unusual this week.</li>}
             {others.map((i) => (
               <li key={i.text + i.personId + i.date} className="py-2.5 text-[12.5px] text-ink">

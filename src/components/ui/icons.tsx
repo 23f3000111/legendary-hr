@@ -68,6 +68,11 @@ export type IconName =
   | 'list'
   | 'chevronUp'
   | 'fingerprint'
+  | 'arrowUpRight'
+  | 'play'
+  | 'pause'
+  | 'cake'
+  | 'droplet'
 
 const paths: Record<IconName, JSX.Element> = {
   grid: (
@@ -398,6 +403,32 @@ const paths: Record<IconName, JSX.Element> = {
   chevronUp: (
     <>
       <path d="m6 15 6-6 6 6" />
+    </>
+  ),
+  arrowUpRight: (
+    <>
+      <path d="M7 17 17 7M8.5 7H17v8.5" />
+    </>
+  ),
+  play: (
+    <>
+      <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
+    </>
+  ),
+  pause: (
+    <>
+      <path d="M9 5.5v13M15 5.5v13" />
+    </>
+  ),
+  cake: (
+    <>
+      <path d="M4.5 20.5h15M5.5 20.5v-6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6" />
+      <path d="M5.5 16c1.2 1 2.4 1 3.6 0s2.4-1 3.6 0 2.4 1 3.6 0 1.5-.7 1.6-.8M12 12.5V9.5M12 6.8c-.8-.6-.8-1.7 0-2.8.8 1.1.8 2.2 0 2.8Z" />
+    </>
+  ),
+  droplet: (
+    <>
+      <path d="M12 3.5c3.4 4.1 5.5 7.2 5.5 9.9a5.5 5.5 0 0 1-11 0c0-2.7 2.1-5.8 5.5-9.9Z" />
     </>
   ),
   fingerprint: (

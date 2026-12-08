@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { StatTile } from '../../components/ui/StatTile'
-import { Panel, PanelHeader, Rule } from '../../components/ui/Panel'
-import { Button, buttonClasses } from '../../components/ui/Button'
+import { Panel, PanelHeader } from '../../components/ui/Panel'
 import { Avatar } from '../../components/ui/Avatar'
 import { useAct } from '../../components/Decisions'
+import { Hello } from '../../components/bento/Hello'
+import { Bento, Cell } from '../../components/bento/Bento'
+import { Spotlight } from '../../components/bento/Spotlight'
+import { HourBars } from '../../components/bento/HourBars'
+import { Dial, DialCard, RoundAction } from '../../components/bento/Dial'
+import { Checklist } from '../../components/bento/Checklist'
 import { useData } from '../../store/useData'
 import { useMe } from '../../store/useAuth'
 import { useCtx } from '../../lib/hooks'
 import { personOf } from '../../store/selectors'
-import { addDays, DAYS_LONG, formatDate, formatStamp, weekday } from '../../domain/dates'
+import { addDays, DAYS, DAYS_LONG, formatDate, formatDay, formatShort, formatStamp, weekday } from '../../domain/dates'
 import { firstName, greeting } from '../../lib/labels'
 
 /** Imran's screen: logins to open or close, and what changed. */
@@ -18,69 +21,130 @@ export function ItHome() {
   const ctx = useCtx()
   const s = useData()
   const act = useAct()
-  const tasks = s.journeys
-    .filter((j) => !j.closedAt)
-    .flatMap((j) => j.tasks.filter((t) => t.owner === 'imran' && !t.doneAt).map((t) => ({ j, t })))
+  const open = s.journeys.filter((j) => !j.closedAt).sort((a, b) => a.dueOn.localeCompare(b.dueOn))
+  const tasks = open.flatMap((j) => j.tasks.filter((t) => t.owner === 'imran').map((t) => ({ j, t })))
   const logins = s.people.filter((p) => p.status !== 'left')
-  const today = s.activity.filter((a) => a.category === 'sign-in' && a.at.startsWith(ctx.today))
+  const signIns = s.activity.filter((a) => a.category === 'sign-in')
+  const on = (date: string) => new Set(signIns.filter((a) => a.at.startsWith(date)).map((a) => a.actorId))
+  const today = on(ctx.today)
+  const weekAgo = addDays(ctx.today, -6)
+  const thisWeek = new Set(signIns.filter((a) => a.at.slice(0, 10) >= weekAgo).map((a) => a.actorId))
+  const joining = logins.filter((p) => p.joinedOn > ctx.today)
   const week = s.activity.filter((a) => a.at >= `${addDays(ctx.today, -7)}T00:00` && a.category !== 'sign-in')
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i - 6))
+  const daily = dates.map((d) => on(d).size)
+  const next = joining.sort((a, b) => a.joinedOn.localeCompare(b.joinedOn))[0]
+
+  const inToday = logins.filter((p) => today.has(p.id) && !joining.includes(p)).length
+  const inWeek = logins.filter((p) => !today.has(p.id) && thisWeek.has(p.id) && !joining.includes(p)).length
+  const notInWeek = logins.length - inToday - inWeek - joining.length
 
   return (
-    <div className="space-y-5">
-      <PageHeader kicker={DAYS_LONG[weekday(ctx.today)]} title={`${greeting(ctx.nowMin)}, ${firstName(me.name)}`} meta="Logins to set up or close, and everything that changed." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile tone="emerald" icon="lock" label="Logins" value={logins.length} footnote="people who can sign in" to="/logins" />
-        <StatTile tone="teal" icon="fingerprint" label="Signed in today" value={new Set(today.map((a) => a.actorId)).size} footnote="different people" to="/activity" />
-        <StatTile tone="sky" icon="list" label="Changes this week" value={week.length} footnote="in the activity log" to="/activity" />
-        <StatTile tone="violet" icon="userPlus" label="Login tasks" value={tasks.length} footnote="for joiners and leavers" />
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Panel>
-          <PanelHeader title="Logins to set up or close" meta="From the joining and leaving checklists." />
-          <Rule />
-          <ul className="divide-y divide-line/70 px-4 sm:px-5">
-            {tasks.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">Nothing to do.</li>}
-            {tasks.map(({ j, t }) => {
-              const p = personOf(s, j.personId)!
-              return (
-                <li key={`${j.id}${t.id}`} className="flex flex-wrap items-center gap-3 py-3">
-                  <Avatar person={p} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-ink">{t.label}</p>
-                    <p className="text-[11.5px] text-ink-3">
-                      {p.name} · {j.kind === 'joining' ? `joins ${formatDate(j.dueOn)}` : `leaves ${formatDate(j.dueOn)}`} · username {p.username}
-                    </p>
-                  </div>
-                  <Button size="sm" variant="primary" onClick={() => act(s.tickTask(j.id, t.id), `Ticked "${t.label}".`)}>
-                    Done
-                  </Button>
-                </li>
-              )
-            })}
-          </ul>
-        </Panel>
-        <Panel>
-          <PanelHeader
-            title="Latest changes"
-            action={
-              <Link to="/activity" className={buttonClasses('secondary', 'sm')}>
-                The whole log
-              </Link>
+    <div>
+      <Hello
+        kicker={`${DAYS_LONG[weekday(ctx.today)]}, ${formatDate(ctx.today)}`}
+        title={`${greeting(ctx.nowMin)}, ${firstName(me.name)}`}
+        splitLabel="Everyone with a login, by when they last signed in"
+        split={[
+          { label: 'Signed in today', value: inToday, look: 'ink', unit: 'people' },
+          { label: 'Earlier this week', value: inWeek, look: 'honey', unit: 'people' },
+          { label: 'Not this week', value: notInWeek, look: 'outline', unit: 'people' },
+          { label: 'Starting soon', value: joining.length, look: 'hatch', unit: 'people' },
+        ]}
+        figures={[
+          { value: logins.length, label: 'Logins', icon: 'lock', to: '/logins' },
+          { value: week.length, label: 'Changes this week', icon: 'list', to: '/activity' },
+          { value: tasks.filter(({ t }) => !t.doneAt).length, label: 'Login tasks', icon: 'userPlus' },
+        ]}
+      />
+
+      <Bento className="grid-flow-dense md:grid-cols-2 xl:grid-cols-4">
+        <Cell>
+          {next ? (
+            <Spotlight person={next} label="Login to open" caption={`${next.title}, starts ${formatShort(next.joinedOn)}`} chip={next.username} to={`/people/${next.id}`} className="h-full" />
+          ) : (
+            <Spotlight person={me} label="You" chip={me.title} className="h-full" />
+          )}
+        </Cell>
+
+        <Cell>
+          <HourBars
+            title="Sign-ins"
+            to="/activity"
+            toLabel="Activity"
+            figure={thisWeek.size}
+            figureNote={
+              <>
+                different people
+                <br />
+                in the last seven days
+              </>
             }
+            bars={dates.map((d, i) => ({ key: d, label: DAYS[weekday(d)].charAt(0), value: daily[i], muted: daily[i] === 0, detail: `${formatDay(d)} · ${daily[i]} signed in` }))}
+            highlight={6}
+            format={(n) => `${n} in`}
           />
-          <Rule />
-          <ul className="divide-y divide-line/70 px-4 sm:px-5">
-            {s.activity.slice(0, 10).map((a) => (
-              <li key={a.id} className="py-2.5">
-                <p className="text-[12.5px] text-ink">
-                  <span className="font-medium">{personOf(s, a.actorId)?.name ?? a.actorId}</span> {a.text.charAt(0).toLowerCase() + a.text.slice(1)}
-                </p>
-                <p className="text-[11px] text-ink-3">{formatStamp(a.at)}</p>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
+        </Cell>
+
+        <Cell>
+          <DialCard
+            title="Signed in today"
+            to="/logins"
+            toLabel="Logins"
+            dial={<Dial fraction={logins.length ? today.size / logins.length : 0} centre={`${today.size}/${logins.length}`} caption="people with a login" label={`${today.size} of ${logins.length} people signed in today`} />}
+            foot={joining.length ? `${joining.length} starting soon will need a login before their first day.` : 'Nobody is waiting for a login.'}
+            action={<RoundAction to="/logins" label="Logins" icon="lock" />}
+          />
+        </Cell>
+
+        <Cell className="md:col-span-2 xl:relative xl:col-span-1 xl:row-span-2">
+          <Panel className="flex h-full flex-col xl:absolute xl:inset-0">
+            <PanelHeader title="Logins to set up or close" meta="From the joining and leaving checklists." to="/onboarding" toLabel="Checklists" />
+            <div className="max-h-[640px] min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-5 xl:max-h-none">
+              <Checklist
+                title="Your tasks"
+                empty="Nothing to set up or close."
+                items={tasks.map(({ j, t }) => {
+                  const p = personOf(s, j.personId)
+                  return {
+                    id: `${j.id}${t.id}`,
+                    label: t.label,
+                    sub: `${p?.name} · ${j.kind === 'joining' ? 'joins' : 'leaves'} ${formatShort(j.dueOn)}`,
+                    icon: j.kind === 'joining' ? 'userPlus' : 'userMinus',
+                    done: !!t.doneAt,
+                    onTick: () => act(s.tickTask(j.id, t.id), `Ticked "${t.label}".`),
+                  }
+                })}
+              />
+            </div>
+          </Panel>
+        </Cell>
+
+        <Cell className="md:col-span-2 xl:col-span-3">
+          <Panel className="h-full">
+            <PanelHeader title="Latest changes" to="/activity" toLabel="The whole log" />
+            <ul className="grid gap-x-6 px-3 pb-3 md:grid-cols-2">
+              {s.activity.slice(0, 10).map((a) => {
+                const actor = personOf(s, a.actorId)
+                return (
+                  <li key={a.id} className="flex items-start gap-3 rounded-[16px] px-2 py-2">
+                    {actor ? <Avatar person={actor} size="sm" /> : <span className="h-7 w-7" />}
+                    <span className="min-w-0">
+                      <span className="block text-[13px] leading-snug text-ink">
+                        <Link to={`/people/${a.actorId}`} className="font-medium hover:text-honey-ink">
+                          {actor?.name ?? a.actorId}
+                        </Link>{' '}
+                        {a.text.charAt(0).toLowerCase() + a.text.slice(1)}
+                      </span>
+                      <span className="block text-[11.5px] text-ink-3">{formatStamp(a.at)}</span>
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </Panel>
+        </Cell>
+      </Bento>
     </div>
   )
 }

@@ -19,7 +19,7 @@ function RowBar({ value, max, label }: { value: number; max: number; label: stri
   return (
     <div className="flex items-center gap-3">
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-sunken">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
+        <div className="h-full rounded-full bg-honey" style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
       </div>
       <span className="readout w-[64px] shrink-0 text-right text-[12px] text-ink">{label}</span>
     </div>
@@ -180,7 +180,7 @@ export function ReportsPage() {
         <PanelHeader title="Overtime worked" meta="Approved overtime by the month it was worked, paid the month after." />
         <Rule />
         <div className="px-4 py-4 sm:px-5">
-          <MonthBars data={otRows} series={[{ key: 'hours', label: 'Overtime hours', color: '#0F766E' }]} format={(n) => `${Math.round(n)} h`} height={200} />
+          <MonthBars data={otRows} series={[{ key: 'hours', label: 'Overtime hours', color: '#1E1B16' }]} format={(n) => `${Math.round(n)} h`} height={200} />
         </div>
       </Panel>
 

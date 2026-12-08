@@ -65,7 +65,7 @@ function StoreCard({ board, onOpen }: { board: Board; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-3.5 text-left transition-all duration-200 ease-luxe hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-glass"
+      className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-3.5 text-left transition-all duration-200 ease-luxe hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-glass"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -97,7 +97,7 @@ function StoreCard({ board, onOpen }: { board: Board; onOpen: () => void }) {
                   <PersonLine key={b.person.id} b={b} />
                 ))}
                 {cov && cov.short > 0 && (
-                  <li className="flex items-center gap-2.5 rounded-lg border border-dashed border-critical/40 bg-critical/5 px-2 py-1.5 text-[11.5px] text-critical">
+                  <li className="flex items-center gap-2.5 rounded-lg border border-dashed border-critical/40 bg-critical-soft px-2 py-1.5 text-[11.5px] text-critical">
                     <Icon name="alert" className="h-3.5 w-3.5 shrink-0" />
                     {cov.short === cov.need ? 'Nobody on this shift' : `${cov.short} more needed`}
                   </li>
@@ -147,7 +147,7 @@ function StoreDetail({ storeId, ctx, onClose }: { storeId: string | null; ctx: C
             <div key={b.person.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line px-3 py-2">
               <Avatar person={b.person} presence={PRESENCE[b.state]} photo={b.day?.photo} />
               <div className="min-w-0 flex-1">
-                <Link to={`/people/${b.person.id}`} onClick={onClose} className="text-[13px] font-medium text-ink hover:text-primary">
+                <Link to={`/people/${b.person.id}`} onClick={onClose} className="text-[13px] font-medium text-ink hover:text-honey-ink">
                   {b.person.name}
                 </Link>
                 <p className="text-[11.5px] text-ink-3">
@@ -173,7 +173,7 @@ function StoreDetail({ storeId, ctx, onClose }: { storeId: string | null; ctx: C
             <tr className="text-left text-ink-3">
               <th className="pb-1.5 font-medium">Shift</th>
               {week.map((d) => (
-                <th key={d} className={`pb-1.5 font-medium ${d === ctx.today ? 'text-primary' : ''}`}>
+                <th key={d} className={`pb-1.5 font-medium ${d === ctx.today ? 'text-honey-ink' : ''}`}>
                   {formatDay(d).split(' ').slice(0, 2).join(' ')}
                 </th>
               ))}

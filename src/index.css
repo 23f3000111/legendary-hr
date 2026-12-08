@@ -3,8 +3,35 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * The tokens, as RGB triplets so Tailwind's opacity modifiers work on them.
+   * Warm parchment, a honey accent, and ink the colour of dark amber glass.
+   */
   :root {
     color-scheme: light;
+    --canvas: 242 237 227;
+    --surface: 255 253 249;
+    --surface-2: 250 246 238;
+    --sunken: 243 237 226;
+    --line: 234 227 212;
+    --line-strong: 216 206 187;
+    --ink: 30 27 22;
+    --ink-2: 95 88 76;
+    --ink-3: 122 114 98;
+    --ink-inv: 255 255 255;
+    --primary: 30 27 22;
+    --on-primary: 255 253 249;
+    --honey: 240 178 60;
+    --honey-soft: 249 226 168;
+    --honey-ink: 138 90 11;
+    --good: 62 123 58;
+    --good-soft: 228 239 220;
+    --warn: 156 92 7;
+    --warn-soft: 251 234 200;
+    --critical: 179 54 28;
+    --critical-soft: 249 225 216;
+    --info: 106 79 160;
+    --info-soft: 236 230 245;
   }
 
   html,
@@ -20,14 +47,15 @@
 
   body {
     @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 14px;
     /* `clip`, not `hidden`: hidden turns body into a scroll container and
        quietly stops every `position: sticky` in the app (the CRM's lesson). */
     overflow-x: clip;
   }
 
   /*
-   * The deck: cool mint light, a faint plotted grid, and two distant washes
-   * from the top corners. A fixed layer of its own, because iOS Safari
+   * The room: parchment, with honey light falling from the top right and a
+   * paler wash low on the left. A fixed layer of its own, because iOS Safari
    * repaints `background-attachment: fixed` on every scroll frame.
    */
   body::before {
@@ -36,13 +64,11 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-color: theme('colors.canvas');
+    background-color: rgb(var(--canvas));
     background-image:
-      radial-gradient(900px 420px at 10% -8%, rgba(20, 184, 166, 0.16), transparent 68%),
-      radial-gradient(760px 380px at 94% -6%, rgba(52, 211, 153, 0.13), transparent 66%),
-      linear-gradient(rgba(14, 34, 41, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(14, 34, 41, 0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      radial-gradient(1100px 680px at 92% -14%, rgba(244, 188, 66, 0.42), transparent 62%),
+      radial-gradient(760px 520px at 104% 42%, rgba(246, 210, 130, 0.22), transparent 64%),
+      radial-gradient(900px 640px at -12% 108%, rgba(255, 252, 244, 0.85), transparent 62%);
   }
 
   .tnum {
@@ -50,12 +76,12 @@
   }
 
   ::selection {
-    background: rgba(15, 118, 110, 0.2);
-    color: #0e2229;
+    background: rgba(240, 178, 60, 0.35);
+    color: rgb(30 27 22);
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-canvas;
+    @apply outline-none ring-2 ring-ink/70 ring-offset-2 ring-offset-canvas;
   }
 
   ::-webkit-scrollbar {
@@ -66,13 +92,13 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #bfd3d0;
+    background: rgb(var(--line-strong));
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9fbcb8;
+    background: rgb(var(--ink-3));
     background-clip: content-box;
   }
 
@@ -83,6 +109,10 @@
   }
   input[type='number'] {
     -moz-appearance: textfield;
+  }
+
+  input[type='checkbox'] {
+    accent-color: rgb(var(--ink));
   }
 
   /* iOS zooms into any control under 16px and leaves the page scrolled
@@ -103,28 +133,60 @@
 }
 
 @layer components {
-  /* An eyebrow labels a region; it never carries the region's only meaning. */
+  /*
+   * A dark card: the tokens turn around inside it, so every component placed
+   * in it (decisions, checklists, buttons) reads light on dark with no
+   * changes of its own. Primary actions become honey pills here.
+   */
+  .on-dark {
+    color-scheme: dark;
+    --canvas: 30 27 22;
+    --surface: 37 33 27;
+    --surface-2: 45 40 33;
+    --sunken: 54 49 41;
+    --line: 61 55 46;
+    --line-strong: 84 77 65;
+    --ink: 248 243 233;
+    --ink-2: 207 199 184;
+    --ink-3: 163 154 138;
+    --ink-inv: 30 27 22;
+    --primary: 240 178 60;
+    --on-primary: 30 27 22;
+    --honey-soft: 92 70 28;
+    --honey-ink: 244 200 110;
+    --good: 155 208 140;
+    --good-soft: 44 58 38;
+    --warn: 242 196 107;
+    --warn-soft: 66 52 26;
+    --critical: 242 154 130;
+    --critical-soft: 70 38 30;
+    --info: 195 178 236;
+    --info-soft: 52 45 70;
+    background-color: rgb(var(--surface));
+    color: rgb(var(--ink));
+  }
+
+  /* A label over a field or a group: small, sentence case, never shouting. */
   .eyebrow {
-    @apply font-sans text-[10px] font-semibold uppercase tracking-wide2 text-ink-3;
+    @apply font-sans text-[12px] font-medium text-ink-3;
   }
 
-  /* The one surface in the app: glass on the deck. */
+  /* The one surface in the app: a warm white card floating on the room. */
   .panel {
-    @apply rounded-2xl border border-line bg-surface/85 shadow-glass backdrop-blur-xl;
+    @apply rounded-card bg-surface/90 shadow-glass backdrop-blur-xl;
+    border: 1px solid rgba(255, 255, 255, 0.7);
   }
-
-  /* A hairline that fades out, closing a panel header without boxing it in. */
-  .rule {
-    background: linear-gradient(90deg, rgba(15, 118, 110, 0.3), rgba(15, 118, 110, 0.06) 38%, transparent);
-    height: 1px;
+  .on-dark .panel,
+  .panel.on-dark {
+    border-color: rgb(var(--line));
   }
 
   .readout {
-    @apply tnum font-mono;
+    @apply tnum;
   }
 
   .page-title {
-    @apply font-display text-[21px] font-bold leading-tight tracking-tight sm:text-[26px];
+    @apply font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] sm:text-[44px];
   }
 
   .scroll-x {
@@ -136,8 +198,18 @@
   .hatch {
     background-image: repeating-linear-gradient(
       135deg,
-      rgba(180, 83, 9, 0.14) 0 6px,
+      rgba(156, 92, 7, 0.16) 0 6px,
       transparent 6px 12px
+    );
+  }
+
+  /* Ink hatching: the part of a whole that is not settled yet. */
+  .hatch-ink {
+    background-color: rgb(var(--surface) / 0.6);
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(var(--ink) / 0.16) 0 1.5px,
+      transparent 1.5px 7px
     );
   }
 }

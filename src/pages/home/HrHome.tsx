@@ -1,20 +1,27 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { StatTile } from '../../components/ui/StatTile'
-import { Panel, PanelHeader, Rule } from '../../components/ui/Panel'
+import { Panel, PanelHeader } from '../../components/ui/Panel'
 import { Button, buttonClasses } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
-import { Badge } from '../../components/ui/Badge'
-import { Progress } from '../../components/ui/Progress'
 import { Icon } from '../../components/ui/icons'
+import { Notice } from '../../components/ui/Notice'
 import { UpcomingPanel } from './Upcoming'
 import { useAct } from '../../components/Decisions'
+import { Hello } from '../../components/bento/Hello'
+import { Bento, Cell } from '../../components/bento/Bento'
+import { Spotlight } from '../../components/bento/Spotlight'
+import { HourBars } from '../../components/bento/HourBars'
+import { Dial, DialCard, RoundAction } from '../../components/bento/Dial'
+import { Checklist, Phases } from '../../components/bento/Checklist'
+import { WeekCalendar } from '../../components/bento/WeekCalendar'
 import { useData } from '../../store/useData'
 import { useMe } from '../../store/useAuth'
 import { useCtx } from '../../lib/hooks'
-import { activePeople, personOf } from '../../store/selectors'
+import { isAway, personOf } from '../../store/selectors'
 import { upcoming } from '../../store/insights'
-import { DAYS_LONG, formatDate, formatDay, formatRange, formatShort, weekday } from '../../domain/dates'
+import { weekEvents } from '../../store/week'
+import { audienceIncludes } from '../notices/NoticesPage'
+import { addDays, DAYS, DAYS_LONG, formatDate, formatDay, formatRange, formatShort, weekday, weekStart } from '../../domain/dates'
 import { OWNER_LABEL } from '../../data/journeys'
 import { LEAVE_TYPES } from '../../domain/leave'
 import { firstName, greeting } from '../../lib/labels'
@@ -25,175 +32,218 @@ export function HrHome() {
   const ctx = useCtx()
   const s = useData()
   const act = useAct()
+  const [monday, setMonday] = useState(() => weekStart(ctx.today))
   const u = upcoming(s, ctx)
-  const staff = activePeople(s).filter((p) => p.employee && p.joinedOn <= ctx.today)
-  const open = s.journeys.filter((j) => !j.closedAt)
-  const mine = open.flatMap((j) => j.tasks.filter((t) => t.owner === 'chloe' && !t.doneAt))
+
+  const staff = s.people.filter((p) => p.employee && p.status !== 'left' && !p.hidden)
+  const joining = staff.filter((p) => p.joinedOn > ctx.today)
+  const current = staff.filter((p) => p.joinedOn <= ctx.today)
+  const leaving = current.filter((p) => p.leftOn && p.leftOn >= ctx.today)
+  const probation = current.filter((p) => !leaving.includes(p) && !p.confirmedOn && p.probationEndsOn)
+  const confirmed = current.length - leaving.length - probation.length
+
+  // The joining and leaving checklists, nearest first; one is open in the dark card.
+  const open = s.journeys.filter((j) => !j.closedAt).sort((a, b) => a.dueOn.localeCompare(b.dueOn))
+  const [chosen, setChosen] = useState<string | null>(null)
+  const journey = open.find((j) => j.id === chosen) ?? open[0]
+  const jp = journey ? personOf(s, journey.personId) : undefined
+
+  // The latest notice, and how many it reached have read it.
+  const latest = [...s.announcements].sort((a, b) => b.postedAt.localeCompare(a.postedAt))
+  const notice = latest[0]
+  const audience = notice ? current.filter((p) => audienceIncludes(notice.audience, p)) : []
+  const readers = notice ? (s.reads[notice.id] ?? []).filter((id) => audience.some((p) => p.id === id)).length : 0
+
+  // Who is away each day of the week ahead.
+  const ahead = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i))
+  const awayCounts = ahead.map((d) => current.filter((p) => isAway(s, p.id, d)).length)
+  const awayPeople = new Set(ahead.flatMap((d) => current.filter((p) => isAway(s, p.id, d)).map((p) => p.id))).size
+
   const myLeave = s.leave.filter((l) => l.personId === me.id && l.status === 'pending')
-  const latest = [...s.announcements].sort((a, b) => b.postedAt.localeCompare(a.postedAt)).slice(0, 3)
-  const nextSession = [...s.training].filter((t) => t.date >= ctx.today).sort((a, b) => a.date.localeCompare(b.date))[0]
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        kicker={DAYS_LONG[weekday(ctx.today)]}
+    <div>
+      <Hello
+        kicker={`${DAYS_LONG[weekday(ctx.today)]}, ${formatDate(ctx.today)}`}
         title={`${greeting(ctx.nowMin)}, ${firstName(me.name)}`}
-        meta={`${u.joiners.length} ${u.joiners.length === 1 ? 'person joins' : 'people join'} soon, ${u.probation.length} ${u.probation.length === 1 ? 'probation needs' : 'probations need'} a decision, and ${mine.length} checklist ${mine.length === 1 ? 'task is' : 'tasks are'} yours.`}
-        actions={
+        aside={
           <Link to="/people?add=1" className={buttonClasses('primary')}>
             <Icon name="userPlus" className="h-4 w-4" />
             Add a person
           </Link>
         }
+        splitLabel="The team, by where each person stands"
+        split={[
+          { label: 'Confirmed', value: confirmed, look: 'ink', unit: 'people' },
+          { label: 'On probation', value: probation.length, look: 'honey', unit: 'people' },
+          { label: 'Joining', value: joining.length, look: 'hatch', unit: 'people' },
+          { label: 'Leaving', value: leaving.length, look: 'outline', unit: 'people' },
+        ]}
+        figures={[
+          { value: current.length, label: 'Team', icon: 'users', to: '/people' },
+          { value: u.joiners.length, label: 'Joining soon', icon: 'userPlus', to: '/onboarding' },
+          { value: u.probation.length, label: 'Probation to decide', icon: 'shield', onClick: () => scrollTo('probation') },
+        ]}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile tone="emerald" icon="users" label="On the team" value={staff.length} footnote={`${staff.filter((p) => p.role === 'promoter').length} at the counters`} to="/people" />
-        <StatTile tone="teal" icon="userPlus" label="Joining soon" value={u.joiners.length} footnote={u.joiners[0] ? `first on ${formatShort(u.joiners[0].joinedOn)}` : 'nobody yet'} to="/onboarding" />
-        <StatTile tone="sky" icon="shield" label="Probation to decide" value={u.probation.length} footnote={u.probation.some((p) => p.overdue) ? 'one is overdue' : 'in the next month'} onClick={() => document.getElementById('probation')?.scrollIntoView({ behavior: 'smooth' })} />
-        <StatTile tone="violet" icon="plane" label="Papers running out" value={u.papers.length} footnote="airport passes, 45 days" onClick={() => document.getElementById('coming')?.scrollIntoView({ behavior: 'smooth' })} />
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 space-y-5">
-          <Panel>
-            <PanelHeader
-              title="Joining and leaving"
-              meta="Each checklist names who does what. Yours are marked."
-              action={
-                <Link to="/onboarding" className={buttonClasses('secondary', 'sm')}>
-                  All checklists
-                </Link>
-              }
+      <Bento className="grid-flow-dense md:grid-cols-2 xl:grid-cols-4">
+        <Cell>
+          {u.joiners[0] ? (
+            <Spotlight
+              person={u.joiners[0]}
+              label="Joins next"
+              caption={`${u.joiners[0].title}, ${u.joiners[0].town ?? 'head office'}`}
+              chip={formatShort(u.joiners[0].joinedOn)}
+              to={`/people/${u.joiners[0].id}`}
+              className="h-full"
             />
-            <Rule />
-            <div className="space-y-3 px-4 py-4 sm:px-5">
-              {open.length === 0 && <p className="text-[12.5px] text-ink-3">No one is joining or leaving right now.</p>}
-              {open.map((j) => {
-                const p = personOf(s, j.personId)!
-                const done = j.tasks.filter((t) => t.doneAt).length
-                const next = j.tasks.filter((t) => !t.doneAt).slice(0, 3)
-                return (
-                  <div key={j.id} className="rounded-xl border border-line p-3.5">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Avatar person={p} />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13.5px] font-medium text-ink">{p.name}</p>
-                        <p className="text-[11.5px] text-ink-3">
-                          {j.kind === 'joining' ? `Joins ${formatDate(j.dueOn)}` : `Last day ${formatDate(j.dueOn)}`} · {p.title}
-                          {p.town ? `, ${p.town}` : ''}
-                          {p.invented ? ' · invented for the demo' : ''}
-                        </p>
-                      </div>
-                      <span className="readout text-[12px] text-ink-2">
-                        {done} of {j.tasks.length}
-                      </span>
-                    </div>
-                    <Progress value={done} max={j.tasks.length} className="mt-3" />
-                    <ul className="mt-3 space-y-1.5">
-                      {next.map((t) => (
-                        <li key={t.id} className="flex items-center justify-between gap-3 text-[12.5px]">
-                          <span className="flex items-center gap-2 text-ink-2">
-                            <span className="h-3.5 w-3.5 rounded border border-line-strong" />
-                            {t.label}
-                          </span>
-                          {t.owner === 'chloe' ? (
-                            <Button size="sm" variant="secondary" onClick={() => act(s.tickTask(j.id, t.id), `Ticked "${t.label}".`)}>
-                              Done
-                            </Button>
-                          ) : (
-                            <Badge tone="neutral">{OWNER_LABEL[t.owner]}</Badge>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              })}
+          ) : (
+            <Spotlight person={me} label="You" chip={me.title} className="h-full" />
+          )}
+        </Cell>
+
+        <Cell>
+          <HourBars
+            title="Away, the week ahead"
+            to="/leave"
+            toLabel="Leave"
+            figure={awayPeople}
+            figureNote={
+              <>
+                {awayPeople === 1 ? 'person is' : 'people are'} off
+                <br />
+                at some point this week
+              </>
+            }
+            bars={ahead.map((d, i) => ({
+              key: d,
+              label: DAYS[weekday(d)].charAt(0),
+              value: awayCounts[i],
+              muted: awayCounts[i] === 0,
+              detail: `${formatDay(d)} · ${awayCounts[i]} away`,
+            }))}
+            highlight={0}
+            format={(n) => `${n} away`}
+            scaleTo={4}
+          />
+        </Cell>
+
+        <Cell>
+          <DialCard
+            title="The latest notice"
+            to="/notices"
+            toLabel="Notices"
+            dial={
+              <Dial
+                fraction={audience.length ? readers / audience.length : 0}
+                centre={`${readers}/${audience.length}`}
+                caption="have read it"
+                label={`${readers} of ${audience.length} people have read the latest notice`}
+              />
+            }
+            foot={notice ? <span className="line-clamp-2">{notice.title}</span> : 'No notices yet.'}
+            action={<RoundAction to="/notices" label="Post a notice" icon="megaphone" />}
+          />
+        </Cell>
+
+        <Cell className="md:col-span-2 xl:relative xl:col-span-1 xl:row-span-2">
+          <Panel className="flex h-full flex-col xl:absolute xl:inset-0">
+            <PanelHeader title="Joining & leaving" to="/onboarding" toLabel="All checklists" />
+            <div className="max-h-[720px] min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4 sm:px-5 xl:max-h-none">
+              {open.length === 0 ? (
+                <p className="px-1 text-[13px] text-ink-3">No one is joining or leaving right now.</p>
+              ) : (
+                <>
+                  <Phases
+                    selected={Math.max(0, open.slice(0, 3).findIndex((j) => j.id === journey?.id))}
+                    onSelect={(i) => setChosen(open[i].id)}
+                    phases={open.slice(0, 3).map((j) => ({
+                      label: `${personOf(s, j.personId)?.name.split(' ')[0]} · ${j.kind === 'joining' ? 'in' : 'out'} ${formatShort(j.dueOn)}`,
+                      done: j.tasks.filter((t) => t.doneAt).length,
+                      total: j.tasks.length,
+                    }))}
+                  />
+                  {journey && jp && (
+                    <Checklist
+                      title={`${jp.name.split(' ')[0]}'s ${journey.kind === 'joining' ? 'joining' : 'leaving'} tasks`}
+                      items={journey.tasks.map((t) => ({
+                        id: t.id,
+                        label: t.label,
+                        sub: t.doneAt ? `Done ${formatShort(t.doneAt.slice(0, 10))}` : t.owner === 'chloe' ? 'Yours' : undefined,
+                        icon: journey.kind === 'joining' ? 'userPlus' : 'userMinus',
+                        done: !!t.doneAt,
+                        owner: OWNER_LABEL[t.owner].split(' ')[0],
+                        onTick: t.owner === 'chloe' ? () => act(s.tickTask(journey.id, t.id), `Ticked "${t.label}".`) : undefined,
+                      }))}
+                    />
+                  )}
+                </>
+              )}
             </div>
           </Panel>
+        </Cell>
 
-          <Panel id="probation">
-            <PanelHeader title="Probation" meta="Three months from the first day. Confirm the job, or open the person to extend." />
-            <Rule />
-            <ul className="divide-y divide-line/70 px-4 sm:px-5">
-              {u.probation.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">No probation ends in the next month.</li>}
+        <Cell>
+          <Panel id="probation" className="h-full">
+            <PanelHeader title="Probation" meta="Three months from the first day." />
+            <ul className="px-3 pb-3">
+              {u.probation.length === 0 && <li className="px-3 pb-3 text-[13px] text-ink-3">No probation ends in the next month.</li>}
               {u.probation.map((x) => (
-                <li key={x.person.id} className="flex flex-wrap items-center gap-3 py-3">
+                <li key={x.person.id} className="flex items-center gap-3 rounded-[16px] px-2 py-2">
                   <Avatar person={x.person} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <Link to={`/people/${x.person.id}`} className="text-[13px] font-medium text-ink hover:text-primary">
+                    <Link to={`/people/${x.person.id}`} className="block truncate text-[13.5px] text-ink hover:text-honey-ink">
                       {x.person.name}
                     </Link>
-                    <p className={`text-[11.5px] ${x.overdue ? 'text-critical' : 'text-ink-3'}`}>
-                      {x.overdue ? `Ended ${formatDay(x.endsOn)} and not confirmed yet` : `Ends ${formatDay(x.endsOn)}`} · joined {formatDate(x.person.joinedOn)}
+                    <p className={`truncate text-[11.5px] ${x.overdue ? 'text-critical' : 'text-ink-3'}`}>
+                      {x.overdue ? `Ended ${formatShort(x.endsOn)}, not confirmed` : `Ends ${formatShort(x.endsOn)}`}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    icon="check"
-                    onClick={() => act(s.savePerson({ ...x.person, confirmedOn: ctx.today }), `Confirmed ${x.person.name}'s job.`)}
-                  >
-                    Confirm the job
+                  <Button size="sm" variant="primary" onClick={() => act(s.savePerson({ ...x.person, confirmedOn: ctx.today }), `Confirmed ${x.person.name}'s job.`)}>
+                    Confirm
                   </Button>
                 </li>
               ))}
             </ul>
           </Panel>
-        </div>
+        </Cell>
 
-        <div className="min-w-0 space-y-5">
-          {myLeave.length > 0 && (
-            <Panel>
-              <PanelHeader title="Your requests" />
-              <Rule />
-              <ul className="px-4 py-3 text-[12.5px] text-ink-2 sm:px-5">
-                {myLeave.map((l) => (
-                  <li key={l.id}>
-                    Your {LEAVE_TYPES[l.type].label.toLowerCase()} for {formatRange(l.from, l.to)} is waiting for Davy.
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          )}
-          <Panel>
-            <PanelHeader
-              title="Notices"
-              action={
-                <Link to="/notices" className={buttonClasses('secondary', 'sm')}>
-                  Post a notice
-                </Link>
-              }
+        <Cell className="md:col-span-2">
+          <Panel className="h-full">
+            <PanelHeader title="This week" meta="First days, leave, training, holidays and birthdays." />
+            <WeekCalendar
+              monday={monday}
+              today={ctx.today}
+              onWeek={(d) => setMonday(addDays(monday, 7 * d))}
+              events={weekEvents(s, ctx, monday, ['joiners', 'training', 'holidays', 'leave', 'probation', 'birthdays'])}
             />
-            <Rule />
-            <ul className="divide-y divide-line/70 px-4 sm:px-5">
-              {latest.map((a) => (
-                <li key={a.id} className="py-2.5">
-                  <p className="text-[12.5px] font-medium text-ink">{a.title}</p>
-                  <p className="text-[11.5px] text-ink-3">
-                    {personOf(s, a.authorId)?.name}, {formatShort(a.postedAt.slice(0, 10))} · read by {(s.reads[a.id] ?? []).length}
-                  </p>
-                </li>
-              ))}
-            </ul>
           </Panel>
-          {nextSession && (
-            <Panel>
-              <PanelHeader title="Next training" />
-              <Rule />
-              <div className="px-4 py-3 sm:px-5">
-                <p className="text-[13px] font-medium text-ink">{nextSession.title}</p>
-                <p className="text-[11.5px] text-ink-3">
-                  {formatDay(nextSession.date)}, {nextSession.place} · {nextSession.invited.length} invited
-                </p>
-              </div>
-            </Panel>
+        </Cell>
+      </Bento>
+
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+        <div className="space-y-4">
+          {myLeave.length > 0 && (
+            <Notice icon="sun">
+              {myLeave.map((l) => `Your ${LEAVE_TYPES[l.type].label.toLowerCase()} for ${formatRange(l.from, l.to)} is waiting for Davy.`).join('\n')}
+            </Notice>
           )}
-          <div id="coming">
-            <UpcomingPanel ctx={ctx} show={['papers', 'birthdays', 'holidays']} />
-          </div>
+          <UpcomingPanel ctx={ctx} show={['papers', 'birthdays', 'holidays']} />
         </div>
+        <Panel>
+          <PanelHeader title="Notices" to="/notices" toLabel="All notices" />
+          <ul className="px-3 pb-3">
+            {latest.slice(0, 4).map((a) => (
+              <li key={a.id} className="rounded-[16px] px-3 py-2.5">
+                <p className="text-[13.5px] text-ink">{a.title}</p>
+                <p className="text-[12px] text-ink-3">
+                  {personOf(s, a.authorId)?.name}, {formatShort(a.postedAt.slice(0, 10))} · read by {(s.reads[a.id] ?? []).length}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       </div>
     </div>
   )

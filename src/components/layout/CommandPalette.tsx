@@ -83,12 +83,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   return createPortal(
     <div className="no-print fixed inset-0 z-[65] flex items-start justify-center p-4 pt-[12vh]" onClick={onClose}>
-      <div className="absolute inset-0 bg-ink/35 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-[#1E1B16]/30 backdrop-blur-[3px]" />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+        className="relative w-full max-w-lg overflow-hidden rounded-card bg-surface p-2 shadow-lift"
       >
-        <div className="flex items-center gap-2.5 border-b border-line px-4">
+        <div className="flex items-center gap-2.5 rounded-full bg-sunken px-4">
           <Icon name="search" className="h-4 w-4 text-ink-3" />
           <input
             ref={input}
@@ -107,13 +107,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             className="h-12 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-3"
           />
         </div>
-        <ul className="max-h-[50vh] overflow-y-auto py-1">
+        <ul className="max-h-[50vh] overflow-y-auto pt-2">
           {hits.map((h, n) => (
             <li key={h.key}>
               <button
                 onMouseEnter={() => setI(n)}
                 onClick={() => go(h)}
-                className={`flex w-full items-center gap-3 px-4 py-2 text-left ${n === i ? 'bg-sunken' : ''}`}
+                className={`flex w-full items-center gap-3 rounded-full px-3 py-2 text-left ${n === i ? 'bg-honey-soft/60' : ''}`}
               >
                 {h.person ? (
                   <Avatar person={h.person} size="sm" />
@@ -123,8 +123,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-[13px] text-ink">{h.label}</span>
-                  <span className="block truncate text-[11px] text-ink-3">{h.detail}</span>
+                  <span className="block truncate text-[14px] text-ink">{h.label}</span>
+                  <span className="block truncate text-[12px] text-ink-3">{h.detail}</span>
                 </span>
               </button>
             </li>

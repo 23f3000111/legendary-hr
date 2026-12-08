@@ -122,7 +122,7 @@ export function PayslipPage({ self = false }: { self?: boolean }) {
           </div>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-grad-command px-5 py-4 text-white">
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary px-5 py-4 text-white">
           <span className="text-[13px] text-white/85">Net pay into your account</span>
           <span className="readout font-display text-[26px] font-semibold">{rm(line.net)}</span>
         </section>

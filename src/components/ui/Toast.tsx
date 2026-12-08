@@ -36,15 +36,16 @@ export function ToastHost() {
   const toasts = useToasts((s) => s.toasts)
   const dismiss = useToasts((s) => s.dismiss)
 
-  const tones: Record<Tone, { ring: string; icon: 'check' | 'alert' | 'sparkle'; text: string }> = {
-    good: { ring: 'border-good/35', icon: 'check', text: 'text-good' },
-    critical: { ring: 'border-critical/35', icon: 'alert', text: 'text-critical' },
-    info: { ring: 'border-primary/35', icon: 'sparkle', text: 'text-primary' },
+  // A black pill, as the confirmation of the thing just done; honey marks it done.
+  const tones: Record<Tone, { icon: 'check' | 'alert' | 'sparkle'; mark: string }> = {
+    good: { icon: 'check', mark: 'bg-honey text-[#1E1B16]' },
+    critical: { icon: 'alert', mark: 'bg-[#F29A82] text-[#1E1B16]' },
+    info: { icon: 'sparkle', mark: 'bg-white/15 text-white' },
   }
 
   return (
     <div
-      className="no-print pointer-events-none fixed bottom-16 left-1/2 z-[70] flex w-full max-w-md -translate-x-1/2 flex-col items-center gap-2 px-4"
+      className="no-print pointer-events-none fixed bottom-8 left-1/2 z-[70] flex w-full max-w-md -translate-x-1/2 flex-col items-center gap-2 px-4"
       role="status"
       aria-live="polite"
     >
@@ -59,14 +60,16 @@ export function ToastHost() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className={`pointer-events-auto flex w-full items-center gap-3 rounded-2xl border ${tone.ring} bg-surface px-4 py-3 shadow-lift`}
+              className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full bg-[#1E1B16] py-2 pl-2 pr-4 text-white shadow-lift"
             >
-              <Icon name={tone.icon} className={`h-4 w-4 shrink-0 ${tone.text}`} strokeWidth={2} />
-              <p className="flex-1 text-[13px] text-ink">{t.message}</p>
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${tone.mark}`}>
+                <Icon name={tone.icon} className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </span>
+              <p className="min-w-0 flex-1 text-[13.5px] leading-snug">{t.message}</p>
               <button
                 onClick={() => dismiss(t.id)}
                 aria-label="Dismiss"
-                className="text-ink-3 transition-colors hover:text-ink"
+                className="text-white/55 transition-colors hover:text-white"
               >
                 <Icon name="x" className="h-3.5 w-3.5" />
               </button>

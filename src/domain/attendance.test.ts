@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lateBy, merge, monthSummary, otBlocks, planFor, simulate } from './attendance'
+import { lateBy, merge, monthSummary, otBlocks, planFor, simulate, workedMinutes } from './attendance'
 import { clockToMin, eachDay } from './dates'
 import { person } from '../test/fixtures'
 import type { AttendanceDay, RosterCell } from './types'
@@ -119,5 +119,26 @@ describe('a month of attendance', () => {
     expect(s.ot).toEqual({ normal: 1, rest: 1.5, holiday: 0.5 })
     expect(s.otPendingMin).toBe(60)
     expect(s).toMatchObject({ worked: 5, late: 1, restDaysWorked: 1, holidaysWorked: 1 })
+  })
+})
+
+describe('time at work on a day', () => {
+  const day = (over: Partial<AttendanceDay>): AttendanceDay => ({
+    personId: 'teokoknian', date: '2026-12-07', place: 'pavilion-5', start: '10:00', end: '18:30', paidHours: 7.5,
+    located: true, lateMin: 0, otMin: 0, missingOut: false, notIn: false, restDay: false, source: 'simulated', ...over,
+  })
+
+  it('is the clock in to the clock out, less the shift break', () => {
+    expect(workedMinutes(day({ in: '09:57', out: '18:35' }))).toBe(518 - 60)
+  })
+
+  it('runs to now while still in, and takes no break before five hours', () => {
+    expect(workedMinutes(day({ in: '10:00' }), clockToMin('12:00'))).toBe(120)
+    expect(workedMinutes(day({ in: '10:00' }), clockToMin('16:30'))).toBe(390 - 60)
+  })
+
+  it('is nothing without a clock in, and never below nothing', () => {
+    expect(workedMinutes(day({}))).toBe(0)
+    expect(workedMinutes(day({ in: '10:00' }), clockToMin('09:30'))).toBe(0)
   })
 })

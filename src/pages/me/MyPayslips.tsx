@@ -41,7 +41,7 @@ export function MyPayslips() {
         ) : slips.length === 0 ? (
           <EmptyState icon="coins" title="No payslips yet" body="Your first one appears after your first pay day." />
         ) : (
-          <ul className="divide-y divide-line/70 px-4 sm:px-5">
+          <ul className="divide-y divide-line/70 px-5 sm:px-6">
             {slips.map((l) => (
               <li key={l.month}>
                 <Link to={`/me/payslips/${l.month}`} className="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-sunken/50">

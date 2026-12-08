@@ -8,7 +8,9 @@ import { useAct } from './Decisions'
 import { useData } from '../store/useData'
 import { cellOf, dayOf, planOf, storeName, type Ctx } from '../store/selectors'
 import { shiftOf } from '../data/stores'
-import { formatClock } from '../domain/dates'
+import { clockToMin, formatClock, minToClock } from '../domain/dates'
+import { workedMinutes } from '../domain/attendance'
+import { Dial, DialCard, RoundAction } from './bento/Dial'
 import { LEAVE_TYPES } from '../domain/leave'
 import type { Person } from '../domain/types'
 
@@ -114,11 +116,11 @@ export function ClockCard({ person, ctx }: { person: Person; ctx: Ctx }) {
   const state = !day?.in ? 'out' : day.out ? 'done' : 'in'
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-grad-command p-[1px] shadow-tile">
+    <section className="relative overflow-hidden rounded-3xl bg-primary p-[1px] shadow-tile">
       <div className="rounded-[23px] bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-medium text-primary">Today</p>
+            <p className="text-[12px] font-medium text-honey-ink">Today</p>
             <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight text-ink sm:text-[26px]">{title}</h2>
             {detail && <p className="mt-1 text-[13px] text-ink-2">{detail}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
@@ -191,5 +193,112 @@ export function ClockCard({ person, ctx }: { person: Person; ctx: Ctx }) {
         )}
       </Modal>
     </section>
+  )
+}
+
+const pad = (n: number) => String(Math.floor(n)).padStart(2, '0')
+
+/**
+ * Today's shift as a dial, the way the client's reference showed a time
+ * tracker: the honey arc is the share of the shift done, the middle is the
+ * time at work, and the black button clocks in (with a selfie) or out.
+ */
+export function ClockDial({ person, ctx }: { person: Person; ctx: Ctx }) {
+  const s = useData()
+  const act = useAct()
+  const [taking, setTaking] = useState(false)
+  const cell = cellOf(s, person.id, ctx.today)
+  const plan = planOf(s, person.id, ctx.today)
+  const day = dayOf(s, person.id, ctx.today, ctx)
+  const where = plan ? storeName(plan.place) : null
+
+  let title = 'Nothing planned today'
+  let detail = ''
+  if (cell.kind === 'shift') {
+    const sh = shiftOf(cell.storeId, cell.shift)
+    title = `${storeName(cell.storeId)}, ${sh?.label.toLowerCase()} shift`
+    detail = `${formatClock(sh!.start)} to ${formatClock(sh!.end)}`
+  } else if (cell.kind === 'office') {
+    title = person.pattern === 'warehouse' ? 'At the warehouse' : 'At head office'
+    detail = `${formatClock(cell.start)} to ${formatClock(cell.end)}`
+  } else if (cell.kind === 'rest') title = 'Your rest day'
+  else if (cell.kind === 'leave') title = `${LEAVE_TYPES[cell.type].label}${cell.pending ? ', MC with Kelly' : ''}`
+  else if (cell.kind === 'off') title = cell.reason === 'holiday' ? (cell.holiday ?? 'Public holiday') : 'Weekend'
+
+  const canClock = person.clocks && !!plan
+  const state = !day?.in ? 'out' : day.out ? 'done' : 'in'
+  const worked = day ? workedMinutes(day, ctx.nowMin) : 0
+  const paid = plan ? plan.paidHours * 60 : 0
+
+  let centre: string
+  let caption: string
+  let fraction: number
+  if (!person.clocks) {
+    centre = formatClock(minToClock(ctx.nowMin)).replace(/ (am|pm)$/, '')
+    caption = 'Leadership does not clock in'
+    fraction = ctx.nowMin / (24 * 60)
+  } else if (state === 'out') {
+    centre = plan ? formatClock(plan.start).replace(/ (am|pm)$/, '') : 'Off'
+    caption = plan ? (ctx.nowMin < clockToMin(plan.start) ? 'your shift starts' : 'not clocked in yet') : title
+    fraction = 0
+  } else {
+    centre = `${pad(worked / 60)}:${pad(worked % 60)}`
+    caption = state === 'in' ? `at work since ${formatClock(day!.in!)}` : `worked, out at ${formatClock(day!.out!)}`
+    fraction = paid ? Math.min(1, worked / paid) : 0
+  }
+
+  const late = state !== 'out' && day!.lateMin > 0 ? ` ${day!.lateMin} minutes late.` : ''
+  const ot = state === 'done' && day!.otMin > 0 ? ` ${day!.otMin / 60} h of overtime goes to Kelly.` : ''
+  const extras = [
+    cell.kind === 'shift' && cell.holiday ? `${cell.holiday}: earns a replacement day.` : '',
+    cell.kind === 'shift' && cell.restDay ? 'On your rest day: an extra day’s wages.' : '',
+    cell.kind === 'shift' && cell.edited ? 'Changed by Kelly.' : '',
+  ].filter(Boolean)
+
+  return (
+    <>
+      <DialCard
+        title="Today"
+        to="/me/roster"
+        toLabel="My roster"
+        dial={<Dial fraction={fraction} centre={centre} caption={caption} label={`${title}. ${caption}`} />}
+        foot={
+          <>
+            <span className="block text-[13px] text-ink">{title}</span>
+            <span className="block">
+              {detail}
+              {late}
+              {ot}
+            </span>
+            {extras.length > 0 && <span className="block text-honey-ink">{extras.join(' ')}</span>}
+            {canClock && state !== 'done' && (
+              <span className="mt-0.5 flex items-center gap-1 text-[11.5px]">
+                <Icon name="pin" className="h-3 w-3" />
+                Checks you are at {where}. Simulated here.
+              </span>
+            )}
+          </>
+        }
+        action={
+          canClock && state === 'out' ? (
+            <RoundAction onClick={() => setTaking(true)} label="Clock in" icon="fingerprint" />
+          ) : canClock && state === 'in' ? (
+            <RoundAction onClick={() => act(s.clockOut(), `Clocked out at ${where}.`)} label="Clock out" icon="logout" />
+          ) : undefined
+        }
+      />
+      <Modal open={taking} onClose={() => setTaking(false)} title={`Clock in at ${where}`} subtitle="A photo at the counter, so nobody can clock in for someone else.">
+        {taking && (
+          <Selfie
+            onTaken={(photo) => {
+              if (act(s.clockIn(photo), `Clocked in at ${where}.`)) setTaking(false)
+            }}
+            onSkip={() => {
+              if (act(s.clockIn(), `Clocked in at ${where}.`)) setTaking(false)
+            }}
+          />
+        )}
+      </Modal>
+    </>
   )
 }
