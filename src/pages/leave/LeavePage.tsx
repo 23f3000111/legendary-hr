@@ -14,12 +14,13 @@ import { useCtx } from '../../lib/hooks'
 import { activePeople, approvedLeaveOn, balancesOf, cellOf, holidayFor, isAway, pendingLeaveOn } from '../../store/selectors'
 import { canApprove } from '../../domain/access'
 import { LEAVE_TYPES } from '../../domain/leave'
-import { addMonths, dayName, formatMonth, monthDays, monthOf, yearOf } from '../../domain/dates'
+import { addMonths, dayName, formatDay, formatMonth, monthDays, monthOf, yearOf } from '../../domain/dates'
 import { HOLIDAYS } from '../../data/holidays'
-import { STATES, STATE_NAME, TOWNS } from '../../data/stores'
+import { STATE_NAME, TOWNS, TOWN_STATE } from '../../data/stores'
+import type { Town } from '../../domain/types'
 import { downloadCsv } from '../../lib/csv'
 
-type Tab = 'waiting' | 'calendar' | 'balances' | 'holidays'
+type Tab = 'waiting' | 'calendar' | 'balances'
 
 export function LeavePage() {
   const s = useData()
@@ -37,6 +38,10 @@ export function LeavePage() {
   const people = activePeople(s).filter((p) => p.employee && p.joinedOn <= ctx.today)
   const groupPeople = people.filter((p) => (group === 'Head office' ? !p.town : p.town === group))
   const days = monthDays(month)
+  // The month's public holidays in the states with counters, less any HR switched off.
+  const monthHolidays = HOLIDAYS.filter((h) => h.date.startsWith(month))
+    .map((h) => ({ ...h, states: h.states.filter((st) => !s.settings.holidaysOff.includes(`${st}|${h.date}`)) }))
+    .filter((h) => h.states.length > 0)
 
   return (
     <div className="space-y-5">
@@ -49,7 +54,6 @@ export function LeavePage() {
           { value: 'waiting', label: 'Waiting', count: pending.length },
           { value: 'calendar', label: 'Calendar' },
           { value: 'balances', label: 'Balances' },
-          { value: 'holidays', label: 'Public holidays' },
         ]}
       />
 
@@ -70,7 +74,7 @@ export function LeavePage() {
         <Panel>
           <PanelHeader
             title={`Who is off in ${formatMonth(month)}`}
-            meta="Approved leave in colour; leave still waiting is striped."
+            meta="Approved leave in lavender, leave still waiting striped, public holidays in green."
             action={
               <div className="flex gap-2">
                 <Select value={group} onChange={(e) => setGroup(e.target.value)} className="w-[180px]">
@@ -97,13 +101,17 @@ export function LeavePage() {
               <thead>
                 <tr>
                   <th className="sticky left-0 z-10 w-[150px] bg-surface text-left text-[11px] font-medium text-ink-3">Person</th>
-                  {days.map((d) => (
-                    <th key={d} className={`w-7 text-center text-[10px] font-medium ${d === ctx.today ? 'text-honey-ink' : 'text-ink-3'}`}>
-                      {dayName(d)[0]}
-                      <br />
-                      {Number(d.slice(8))}
-                    </th>
-                  ))}
+                  {days.map((d) => {
+                    // Green where the group's own state keeps the day: head office is in Selangor.
+                    const ph = monthHolidays.some((h) => h.date === d && h.states.includes(group === 'Head office' ? 'SGR' : TOWN_STATE[group as Town]))
+                    return (
+                      <th key={d} className={`w-7 rounded-[4px] text-center text-[10px] font-medium ${ph ? 'bg-good-soft text-good' : d === ctx.today ? 'text-honey-ink' : 'text-ink-3'}`}>
+                        {dayName(d)[0]}
+                        <br />
+                        {Number(d.slice(8))}
+                      </th>
+                    )
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -126,7 +134,7 @@ export function LeavePage() {
                           key={d}
                           title={l ? `${LEAVE_TYPES[l.type].label}${wait ? ' (waiting)' : ''}` : hol ? hol.name : off ? 'Not working' : ''}
                           className={`h-6 w-7 rounded-[4px] text-center text-[9.5px] font-semibold ${
-                            ok ? 'bg-info text-white' : wait ? 'hatch text-warn' : hol ? 'bg-info-soft text-info' : off ? 'bg-sunken' : 'bg-surface-2'
+                            ok ? 'bg-info text-white' : wait ? 'hatch text-warn' : hol ? 'bg-good text-white' : off ? 'bg-sunken' : 'bg-surface-2'
                           }`}
                         >
                           {l ? LEAVE_TYPES[l.type].short : hol ? 'PH' : ''}
@@ -137,7 +145,24 @@ export function LeavePage() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-3 text-[11.5px] text-ink-3">AL annual, MC sick, RL replacement, UL unpaid, PH public holiday. Grey days are rest days and weekends.</p>
+            <p className="mt-3 text-[11.5px] text-ink-3">AL annual, MC sick, RL replacement, UL unpaid, PH public holiday (green). Grey days are rest days and weekends.</p>
+            <div className="mt-5">
+              <p className="mb-2 text-[13px] text-ink">Public holidays in {formatMonth(month)}</p>
+              {monthHolidays.length === 0 ? (
+                <p className="text-[12.5px] text-ink-3">None this month in the six states with Legendary counters.</p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {monthHolidays.map((h) => (
+                    <li key={h.date + h.name} className="flex items-center gap-2 rounded-full bg-good-soft py-1.5 pl-1.5 pr-3.5 text-[12.5px] text-good">
+                      <span className="rounded-full bg-good px-2 py-0.5 text-[11px] font-medium text-white">{formatDay(h.date)}</span>
+                      <span className="font-medium">{h.name}</span>
+                      <span className="opacity-80">· {h.states.length >= 6 ? 'every state' : h.states.map((st) => STATE_NAME[st]).join(', ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-2 text-[11.5px] text-ink-3">Holidays follow the state each person works in. HR can switch one off in Settings.</p>
+            </div>
           </div>
         </Panel>
       )}
@@ -211,40 +236,6 @@ export function LeavePage() {
         </Panel>
       )}
 
-      {tab === 'holidays' && (
-        <Panel>
-          <PanelHeader title="Public holidays" meta="Gazetted for 2026 and 2027 in the six states with Legendary counters. HR can switch one off in Settings." />
-          <Rule />
-          <div className="scroll-x px-4 py-3 sm:px-5">
-            <table className="w-full min-w-[720px] text-[12px]">
-              <thead>
-                <tr className="border-b border-line text-left text-ink-3">
-                  <th className="py-1.5 font-medium">Date</th>
-                  <th className="py-1.5 font-medium">Holiday</th>
-                  {STATES.map((st) => (
-                    <th key={st} className="py-1.5 text-center font-medium">
-                      {STATE_NAME[st]}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {HOLIDAYS.filter((h) => h.date >= `${yearOf(ctx.today)}-01-01`).map((h) => (
-                  <tr key={h.date + h.name} className={`border-b border-line/60 ${h.date < ctx.today ? 'text-ink-3' : 'text-ink'}`}>
-                    <td className="readout py-1.5 pr-3">{h.date}</td>
-                    <td className="py-1.5 pr-3">{h.name}</td>
-                    {STATES.map((st) => (
-                      <td key={st} className="py-1.5 text-center">
-                        {h.states.includes(st) ? (s.settings.holidaysOff.includes(`${st}|${h.date}`) ? <span className="text-ink-3">off</span> : <span className="text-good">●</span>) : ''}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-      )}
     </div>
   )
 }

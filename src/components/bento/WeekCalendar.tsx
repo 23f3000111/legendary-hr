@@ -58,12 +58,15 @@ export function WeekCalendar({
   today,
   events,
   onWeek,
+  onDay,
   empty = 'A quiet week: nothing on the calendar.',
 }: {
   monday: ISODate
   today: ISODate
   events: WeekEvent[]
   onWeek: (delta: number) => void
+  /** Opens a day: each store and each member on it. */
+  onDay?: (date: ISODate) => void
   empty?: string
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
@@ -97,26 +100,44 @@ export function WeekCalendar({
           />
         )}
         <div className="relative grid grid-cols-7 gap-1 pb-2">
-          {days.map((d) => (
-            <div key={d} className="flex flex-col items-center gap-1 pt-1.5 text-center">
-              <span className="text-[11.5px] text-ink-3">{DAYS[weekday(d)]}</span>
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-[14px] ${
-                  d === today ? 'bg-[#1E1B16] font-medium text-white' : 'text-ink'
-                }`}
-              >
-                {Number(d.slice(8))}
-              </span>
-            </div>
-          ))}
+          {days.map((d) => {
+            const head = (
+              <>
+                <span className="text-[11.5px] text-ink-3">{DAYS[weekday(d)]}</span>
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-[14px] transition-colors ${
+                    d === today ? 'bg-[#1E1B16] font-medium text-white' : 'text-ink group-hover:bg-honey-soft'
+                  }`}
+                >
+                  {Number(d.slice(8))}
+                </span>
+              </>
+            )
+            return onDay ? (
+              <button key={d} onClick={() => onDay(d)} title="See each store and each member" className="group flex flex-col items-center gap-1 rounded-[14px] pt-1.5 text-center">
+                {head}
+              </button>
+            ) : (
+              <div key={d} className="flex flex-col items-center gap-1 pt-1.5 text-center">
+                {head}
+              </div>
+            )
+          })}
         </div>
+        {onDay && (
+          <div className="absolute inset-x-0 bottom-0 top-[70px] grid grid-cols-7 gap-1" aria-hidden="true">
+            {days.map((d) => (
+              <button key={d} tabIndex={-1} onClick={() => onDay(d)} className="rounded-[14px] transition-colors hover:bg-honey-soft/30" />
+            ))}
+          </div>
+        )}
         {events.length === 0 ? (
-          <p className="relative py-6 text-center text-[13px] text-ink-3">{empty}</p>
+          <p className="pointer-events-none relative py-6 text-center text-[13px] text-ink-3">{empty}</p>
         ) : (
-          <div className="relative grid grid-cols-7 gap-x-1 gap-y-1.5 pb-1" style={{ gridTemplateRows: `repeat(${laneCount}, minmax(38px, auto))` }}>
+          <div className="pointer-events-none relative grid grid-cols-7 gap-x-1 gap-y-1.5 pb-1" style={{ gridTemplateRows: `repeat(${laneCount}, minmax(38px, auto))` }}>
             {events.map((e, i) =>
               lanes[i] >= MAX_LANES ? null : (
-                <div key={e.id} className="min-w-0" style={{ gridColumn: `${spans[i].start + 1} / ${spans[i].end + 2}`, gridRow: lanes[i] + 1 }}>
+                <div key={e.id} className="pointer-events-auto min-w-0" style={{ gridColumn: `${spans[i].start + 1} / ${spans[i].end + 2}`, gridRow: lanes[i] + 1 }}>
                   <Chip e={e} fill />
                 </div>
               ),
@@ -133,7 +154,10 @@ export function WeekCalendar({
           return (
             <li key={d} className="flex gap-3">
               <span
-                className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full text-[10px] leading-none ${
+                role={onDay ? 'button' : undefined}
+                tabIndex={onDay ? 0 : undefined}
+                onClick={onDay ? () => onDay(d) : undefined}
+                className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full text-[10px] leading-none ${onDay ? 'cursor-pointer' : ''} ${
                   d === today ? 'bg-[#1E1B16] text-white' : 'bg-sunken text-ink-2'
                 }`}
               >

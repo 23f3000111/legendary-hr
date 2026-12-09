@@ -6,14 +6,14 @@ with EPF, SOCSO, EIS, PCB and HRDF worked out.
 
 It is a **working demo**: every role and every screen works, on sample data kept in your browser.
 Nothing is sent anywhere. The people's names, usernames, roles and towns are Legendary's own;
-**every salary, IC number, birthday, leave balance and claim is invented sample data.**
+**every salary, IC number, birthday, leave balance and claim is invented sample data, and every photo is an AI-made stand-in, not the person.**
 
 **Live demo:** https://23f3000111.github.io/legendary-hr/
 
 ```bash
 npm install
 npm run dev      # http://localhost:5181
-npm test         # 166 tests over the rules
+npm test         # 173 tests over the rules
 npm run build    # type check and production build into dist/
 ```
 

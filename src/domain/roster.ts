@@ -136,6 +136,7 @@ export function cellFor(args: {
       }
     }
     if (edit?.kind === 'rest') return { kind: 'rest', edited: true, ...h, ...pending }
+    if (edit?.kind === 'off') return { kind: 'off', reason: 'removed', ...h }
     if (generated === undefined) return { kind: 'none' }
     if (generated === 'rest') return { kind: 'rest', edited: false, ...h, ...pending }
     return {

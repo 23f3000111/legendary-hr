@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Modal } from './ui/Modal'
 import { Button } from './ui/Button'
 import { Field, Select, TextArea, TextInput, SegmentedControl } from './ui/Field'
@@ -14,7 +14,7 @@ import { isAway } from '../store/selectors'
 import { firstName } from '../lib/labels'
 
 /** Apply for leave, seeing the days it takes and what is left before sending it. */
-export function ApplyLeave({ person, ctx, open, onClose }: { person: Person; ctx: Ctx; open: boolean; onClose: () => void }) {
+export function ApplyLeave({ person, ctx, open, onClose, startOn }: { person: Person; ctx: Ctx; open: boolean; onClose: () => void; /** A day picked on a calendar to start from. */ startOn?: string }) {
   const s = useData()
   const act = useAct()
   const [type, setType] = useState<LeaveType>('annual')
@@ -23,6 +23,12 @@ export function ApplyLeave({ person, ctx, open, onClose }: { person: Person; ctx
   const [half, setHalf] = useState<'full' | 'am' | 'pm'>('full')
   const [reason, setReason] = useState('')
   const [attachment, setAttachment] = useState('')
+  useEffect(() => {
+    if (open && startOn) {
+      setFrom(startOn)
+      setTo(startOn)
+    }
+  }, [open, startOn])
   const info = LEAVE_TYPES[type]
   const single = from === to
   const halfValue = info.half && single && half !== 'full' ? half : undefined
@@ -103,7 +109,7 @@ export function ApplyLeave({ person, ctx, open, onClose }: { person: Person; ctx
           <TextArea value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-[64px]" />
         </Field>
         {info.attachment && (
-          <Field label={type === 'sick' ? 'Medical certificate' : 'Paper from the hospital'} hint="A photo is fine.">
+          <Field label={type === 'sick' ? 'Medical certificate' : 'Letter from the hospital'} hint="A photo is fine.">
             <TextInput type="file" accept="image/*,.pdf" className="py-1.5 text-[12.5px]" onChange={(e) => setAttachment(e.target.files?.[0]?.name ?? '')} />
           </Field>
         )}

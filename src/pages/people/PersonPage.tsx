@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Panel, PanelHeader, Rule } from '../../components/ui/Panel'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
@@ -10,6 +10,8 @@ import { Field, NumberInput, Select, TextInput } from '../../components/ui/Field
 import { Modal } from '../../components/ui/Modal'
 import { Icon } from '../../components/ui/icons'
 import { ApplyLeave } from '../../components/ApplyLeave'
+import { DatePicker, RangePicker } from '../../components/MonthCalendar'
+import { BrandLogo } from '../../components/ui/Brand'
 import { useAct } from '../../components/Decisions'
 import { statusBadges } from './PeoplePage'
 import { WeekStrip, cellWords } from '../me/MyRoster'
@@ -22,13 +24,15 @@ import { canSeePayOf } from '../../domain/access'
 import { pcbCategory } from '../../domain/pcb'
 import { LEAVE_TYPES } from '../../domain/leave'
 import { addDays, addMonths, DAYS_LONG, daysBetween, formatClock, formatDate, formatDay, formatMonth, formatRange, formatStamp, monthOf, weekStart, yearOf } from '../../domain/dates'
-import { rm } from '../../domain/money'
+import { rm, round2 } from '../../domain/money'
+
+const sumOf = (lines: PayLine[], f: (l: PayLine) => number) => round2(lines.reduce((a, l) => a + f(l), 0))
 import { DOCUMENT_LABEL, REQUEST_WORD } from '../../lib/labels'
 import { STATE_NAME } from '../../data/stores'
 import { noticeWeeks } from '../../data/journeys'
-import type { DocumentKind, Person } from '../../domain/types'
+import type { DocumentKind, DocumentRecord, LeaveRequest, PayLine, Person } from '../../domain/types'
 
-type Tab = 'overview' | 'pay' | 'leave' | 'attendance' | 'papers' | 'activity'
+type Tab = 'overview' | 'pay' | 'leave' | 'attendance' | 'documents' | 'activity'
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
@@ -100,10 +104,11 @@ function PayTab({ person }: { person: Person }) {
   const [basic, setBasic] = useState(String(now?.basic ?? 1800))
   const [from, setFrom] = useState(`${addMonths(monthOf(ctx.today), 1)}-01`)
   const [note, setNote] = useState('Yearly increment')
-  const slips = payslipsOf(s, person.id)
+  const navigate = useNavigate()
+  const slips = payslipsOf(s, person.id).filter((l) => l.month.startsWith(String(yearOf(ctx.today))))
   if (!person.payroll) return <EmptyState icon="coins" title="Not in the monthly pay run" body="Directors are paid fees outside the pay run." />
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid gap-5">
       <Panel>
         <PanelHeader
           title="Pay now"
@@ -142,19 +147,30 @@ function PayTab({ person }: { person: Person }) {
         )}
       </Panel>
       <Panel>
-        <PanelHeader title="Payslips" />
-        <Rule />
-        <ul className="divide-y divide-line/70 px-5 sm:px-6">
-          {slips.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">No payslips yet.</li>}
-          {slips.map((l) => (
-            <li key={l.month}>
-              <Link to={`/payroll/${l.month}/${person.id}`} className="flex justify-between py-2.5 text-[12.5px] hover:text-honey-ink">
-                <span>{formatMonth(l.month)}</span>
-                <span className="readout">{rm(l.net)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <PanelHeader title="Payslips" meta="What came off each month's pay: EPF, SOCSO and EIS, and income tax (PCB) where it applies. Open a month for the payslip." />
+        <div className="px-3 pb-3 sm:px-4">
+          <DataTable
+            rows={slips}
+            rowKey={(l) => l.month}
+            onRowClick={(l) => navigate(`/payroll/${l.month}/${person.id}`)}
+            empty={<p className="px-3 py-5 text-[13px] text-ink-3">No payslips yet.</p>}
+            columns={[
+              { key: 'm', header: 'Month', render: (l) => <span className="text-ink">{formatMonth(l.month)}</span>, total: 'This year' },
+              { key: 'g', header: 'Gross', align: 'right', render: (l) => <span className="readout">{rm(l.gross)}</span>, total: rm(sumOf(slips, (l) => l.gross)) },
+              { key: 'e', header: 'EPF', align: 'right', render: (l) => <span className="readout">{rm(l.epfEe)}</span>, total: rm(sumOf(slips, (l) => l.epfEe)) },
+              { key: 's', header: 'SOCSO', align: 'right', render: (l) => <span className="readout">{rm(l.socsoEe)}</span>, total: rm(sumOf(slips, (l) => l.socsoEe)) },
+              { key: 'i', header: 'EIS', align: 'right', render: (l) => <span className="readout">{rm(l.eisEe)}</span>, total: rm(sumOf(slips, (l) => l.eisEe)) },
+              {
+                key: 'p',
+                header: 'PCB (tax)',
+                align: 'right',
+                render: (l) => (l.pcb > 0 ? <span className="readout">{rm(l.pcb)}</span> : <span className="text-ink-3">None</span>),
+                total: rm(sumOf(slips, (l) => l.pcb)),
+              },
+              { key: 'n', header: 'Net pay', align: 'right', render: (l) => <span className="readout font-medium text-ink">{rm(l.net)}</span>, total: rm(sumOf(slips, (l) => l.net)) },
+            ]}
+          />
+        </div>
       </Panel>
       <Modal
         open={open}
@@ -251,12 +267,67 @@ function AttendanceTab({ person }: { person: Person }) {
   )
 }
 
-function PapersTab({ person }: { person: Person }) {
+/** A document, opened: a page as it would look, and what is on file about it. */
+export function DocumentViewer({ doc, person, onClose }: { doc: DocumentRecord | null; person: Person; onClose: () => void }) {
+  const s = useData()
+  const ctx = useCtx()
+  if (!doc) return null
+  const left = doc.expiresOn ? daysBetween(ctx.today, doc.expiresOn) : null
+  const facts: [string, string][] = [
+    ['Kind', DOCUMENT_LABEL[doc.kind]],
+    ['File', doc.name],
+    ['Added', formatDate(doc.addedAt.slice(0, 10))],
+    ['Added by', personOf(s, doc.addedBy)?.name ?? doc.addedBy],
+    ...(doc.expiresOn ? [['Runs out', `${formatDate(doc.expiresOn)}${left! < 0 ? ', ran out' : left! <= 30 ? `, in ${left} days` : ''}`] as [string, string]] : []),
+  ]
+  return (
+    <Modal open onClose={onClose} title={doc.name} subtitle={`${DOCUMENT_LABEL[doc.kind]} for ${person.name}`} width="max-w-3xl">
+      <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="relative mx-auto aspect-[1/1.3] w-full max-w-[420px] overflow-hidden rounded-[14px] bg-white p-7 shadow-tile ring-1 ring-line">
+          <div className="flex items-center justify-between">
+            <BrandLogo className="w-[96px]" />
+            <span className="text-[10px] text-[#7A7262]">{formatDate(doc.addedAt.slice(0, 10))}</span>
+          </div>
+          <p className="mt-6 font-display text-[19px] font-light tracking-[-0.01em] text-[#1E1B16]">{DOCUMENT_LABEL[doc.kind]}</p>
+          <p className="mt-1 text-[12px] text-[#5F584C]">
+            {person.name} · {person.title}
+          </p>
+          <div className="mt-5 space-y-2" aria-hidden="true">
+            {[92, 100, 86, 97, 74, 100, 90, 62].map((w, i) => (
+              <span key={i} className="block h-[7px] rounded-full bg-[#EAE3D4]" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+          <div className="mt-6 space-y-2" aria-hidden="true">
+            {[100, 88, 95, 70].map((w, i) => (
+              <span key={i} className="block h-[7px] rounded-full bg-[#EAE3D4]" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+          <div className="absolute inset-x-7 bottom-7 flex items-end justify-between">
+            <span className="block w-28 border-t border-[#D8CEBB] pt-1 text-[9.5px] text-[#7A7262]">Signed</span>
+            <span className="rounded-full bg-[#F3EDE2] px-2.5 py-1 text-[9.5px] text-[#7A7262]">Sample: no file behind it</span>
+          </div>
+        </div>
+        <dl className="space-y-3 text-[13px]">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-[12px] text-ink-3">{k}</dt>
+              <dd className="mt-0.5 break-words text-ink">{v}</dd>
+            </div>
+          ))}
+          <p className="pt-2 text-[12px] leading-relaxed text-ink-3">In this demo a document is its name and dates only; the page shows how a scanned copy will appear.</p>
+        </dl>
+      </div>
+    </Modal>
+  )
+}
+
+function DocumentsTab({ person }: { person: Person }) {
   const s = useData()
   const ctx = useCtx()
   const can = useCan()
   const act = useAct()
   const [open, setOpen] = useState(false)
+  const [viewing, setViewing] = useState<DocumentRecord | null>(null)
   const [kind, setKind] = useState<DocumentKind>('certificate')
   const [name, setName] = useState('')
   const [expires, setExpires] = useState('')
@@ -264,43 +335,48 @@ function PapersTab({ person }: { person: Person }) {
   return (
     <Panel>
       <PanelHeader
-        title="Papers"
-        meta="Copies held on file. In this demo they are names only, with no files behind them."
+        title="Documents"
+        meta="Copies held on file. Open one to see it."
         action={
           can.managePeople ? (
             <Button size="sm" variant="secondary" icon="plus" onClick={() => setOpen(true)}>
-              Add a paper
+              Add a document
             </Button>
           ) : undefined
         }
       />
-      <Rule />
-      <ul className="divide-y divide-line/70 px-5 sm:px-6">
-        {docs.length === 0 && <li className="py-5 text-[12.5px] text-ink-3">No papers on file.</li>}
+      <ul className="px-3 pb-3">
+        {docs.length === 0 && <li className="px-3 pb-3 text-[13px] text-ink-3">No documents on file.</li>}
         {docs.map((d) => {
           const left = d.expiresOn ? daysBetween(ctx.today, d.expiresOn) : null
           return (
-            <li key={d.id} className="flex flex-wrap items-center gap-3 py-2.5">
-              <Icon name="file" className="h-4 w-4 text-ink-3" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[12.5px] font-medium text-ink">{d.name}</p>
-                <p className="text-[11px] text-ink-3">
-                  {DOCUMENT_LABEL[d.kind]} · added {formatDate(d.addedAt.slice(0, 10))}
-                </p>
-              </div>
-              {d.expiresOn && (
-                <Badge tone={left! < 0 ? 'critical' : left! <= 30 ? 'warn' : 'neutral'}>
-                  {left! < 0 ? `Ran out ${formatDate(d.expiresOn)}` : `Runs out ${formatDate(d.expiresOn)}`}
-                </Badge>
-              )}
+            <li key={d.id}>
+              <button onClick={() => setViewing(d)} className="flex w-full flex-wrap items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition-colors hover:bg-honey-soft/45">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sunken text-ink-2">
+                  <Icon name="file" className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] text-ink">{d.name}</p>
+                  <p className="text-[11.5px] text-ink-3">
+                    {DOCUMENT_LABEL[d.kind]} · added {formatDate(d.addedAt.slice(0, 10))}
+                  </p>
+                </div>
+                {d.expiresOn && (
+                  <Badge tone={left! < 0 ? 'critical' : left! <= 30 ? 'warn' : 'neutral'}>
+                    {left! < 0 ? `Ran out ${formatDate(d.expiresOn)}` : `Runs out ${formatDate(d.expiresOn)}`}
+                  </Badge>
+                )}
+                <span className="text-[12.5px] text-honey-ink">Open</span>
+              </button>
             </li>
           )
         })}
       </ul>
+      <DocumentViewer doc={viewing} person={person} onClose={() => setViewing(null)} />
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title={`Add a paper for ${person.name}`}
+        title={`Add a document for ${person.name}`}
         footer={
           <>
             <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -330,7 +406,7 @@ function PapersTab({ person }: { person: Person }) {
           <Field label="Name">
             <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Airport pass (MAHB), renewed" />
           </Field>
-          <Field label="Runs out on" hint="Only for papers with an end date.">
+          <Field label="Runs out on" hint="Only for documents with an end date.">
             <TextInput type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
           </Field>
         </div>
@@ -349,7 +425,11 @@ export function PersonPage() {
   const [tab, setTab] = useState<Tab>('overview')
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const [lastDay, setLastDay] = useState(addDays(ctx.today, 28))
+  const [lastDay, setLastDay] = useState<string | null>(null)
+  const [moving, setMoving] = useState<LeaveRequest | null>(null)
+  const [cancelling, setCancelling] = useState<LeaveRequest | null>(null)
+  const [callOff, setCallOff] = useState(false)
+  const [range, setRange] = useState<{ from: string; to: string } | null>(null)
   const person = personOf(s, id)
   if (!person || person.hidden) {
     return <EmptyState icon="search" title="Nobody here" body="That person is not on record." />
@@ -362,13 +442,21 @@ export function PersonPage() {
   const lines = s.activity.filter((a) => a.subjectId === person.id).slice(0, 40)
   const journey = s.journeys.find((j) => j.personId === person.id && !j.closedAt)
   const sessions = s.training.filter((t) => t.invited.includes(person.id))
+  // The next leave still to come or under way, and whether it can still be moved.
+  const nextLeave = [...leaveOf(s, person.id)]
+    .filter((l) => (l.status === 'pending' || l.status === 'approved') && l.to >= ctx.today)
+    .sort((a, b) => a.from.localeCompare(b.from))[0]
+  const movable = !!nextLeave && !(nextLeave.status === 'approved' && nextLeave.from <= ctx.today)
+  const leavingOn = person.leftOn && person.leftOn >= ctx.today ? person.leftOn : null
+  const pickedLastDay = lastDay ?? leavingOn ?? addDays(ctx.today, 28)
+  const notice = noticeWeeks(Math.floor(daysBetween(person.joinedOn, ctx.today) / 365))
 
   const tabs: { value: Tab; label: string }[] = [
     { value: 'overview', label: 'Overview' },
     ...(seePay ? [{ value: 'pay' as const, label: 'Pay' }] : []),
     { value: 'leave', label: 'Leave' },
     { value: 'attendance', label: 'Attendance' },
-    { value: 'papers', label: 'Papers' },
+    { value: 'documents', label: 'Documents' },
     ...(can.viewActivity ? [{ value: 'activity' as const, label: 'Activity' }] : []),
   ]
 
@@ -395,15 +483,41 @@ export function PersonPage() {
             <Badge tone={cell.kind === 'leave' ? 'info' : 'neutral'}>Today: {cellWords(cell).title || 'n/a'}</Badge>
           </div>
         </div>
-        {can.managePeople && can.canEdit && (
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" icon="sun" onClick={() => setLeaveOpen(true)}>
-              Record leave
-            </Button>
-            {!person.leftOn && person.joinedOn <= ctx.today && (
-              <Button size="sm" variant="ghost" icon="userMinus" onClick={() => setLeaving(true)}>
-                Start leaving
+        {can.managePeople && can.canEdit && person.employee && (
+          <div className="flex max-w-full flex-col gap-2 sm:items-end">
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              <Button size="sm" variant="primary" icon="sun" onClick={() => setLeaveOpen(true)}>
+                Start leave
               </Button>
+              {nextLeave && movable && (
+                <>
+                  <Button size="sm" variant="secondary" icon="calendar" onClick={() => setMoving(nextLeave)}>
+                    Change date · {formatRange(nextLeave.from, nextLeave.to)}
+                  </Button>
+                  <Button size="sm" variant="secondary" icon="x" onClick={() => setCancelling(nextLeave)}>
+                    Cancel leave · {formatRange(nextLeave.from, nextLeave.to)}
+                  </Button>
+                </>
+              )}
+              {nextLeave && !movable && <Badge tone="info">On {LEAVE_TYPES[nextLeave.type].label.toLowerCase()} until {formatDate(nextLeave.to)}</Badge>}
+            </div>
+            {person.joinedOn <= ctx.today && (
+              <div className="flex flex-wrap gap-2 sm:justify-end">
+                {!leavingOn ? (
+                  <Button size="sm" variant="ghost" icon="userMinus" onClick={() => setLeaving(true)}>
+                    Start leaving
+                  </Button>
+                ) : (
+                  <>
+                    <Button size="sm" variant="secondary" icon="calendar" onClick={() => setLeaving(true)}>
+                      Change last day · {formatDate(leavingOn)}
+                    </Button>
+                    <Button size="sm" variant="ghost" icon="x" onClick={() => setCallOff(true)}>
+                      Cancel leaving
+                    </Button>
+                  </>
+                )}
+              </div>
             )}
           </div>
         )}
@@ -493,7 +607,7 @@ export function PersonPage() {
       )}
 
       {tab === 'attendance' && <AttendanceTab person={person} />}
-      {tab === 'papers' && <PapersTab person={person} />}
+      {tab === 'documents' && <DocumentsTab person={person} />}
       {tab === 'activity' && (
         <Panel>
           <PanelHeader title="What changed for this person" />
@@ -515,28 +629,131 @@ export function PersonPage() {
       <ApplyLeave person={person} ctx={ctx} open={leaveOpen} onClose={() => setLeaveOpen(false)} />
       <Modal
         open={leaving}
-        onClose={() => setLeaving(false)}
-        title={`${person.name} is leaving`}
-        subtitle={`The Employment Act's notice for ${serviceWords(person.joinedOn, ctx.today)} of service is ${noticeWeeks(Math.floor(daysBetween(person.joinedOn, ctx.today) / 365))} weeks.`}
+        onClose={() => {
+          setLeaving(false)
+          setLastDay(null)
+        }}
+        title={leavingOn ? `Change ${person.name}'s last day` : `${person.name} is leaving`}
+        subtitle={`The Employment Act's notice for ${serviceWords(person.joinedOn, ctx.today)} of service is ${notice} weeks.`}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setLeaving(false)}>
-              Cancel
-            </Button>
             <Button
-              variant="danger"
+              variant="ghost"
               onClick={() => {
-                if (act(s.startJourney(person.id, 'leaving', lastDay), `Leaving checklist started for ${person.name}.`)) setLeaving(false)
+                setLeaving(false)
+                setLastDay(null)
               }}
             >
-              Start the leaving checklist
+              Back
+            </Button>
+            <Button
+              variant={leavingOn ? 'primary' : 'danger'}
+              onClick={() => {
+                const done = leavingOn
+                  ? act(s.changeLastDay(person.id, pickedLastDay), `${person.name}'s last day is now ${formatDate(pickedLastDay)}.`)
+                  : act(s.startJourney(person.id, 'leaving', pickedLastDay), `Leaving checklist started for ${person.name}.`)
+                if (done) {
+                  setLeaving(false)
+                  setLastDay(null)
+                }
+              }}
+            >
+              {leavingOn ? `Change to ${formatDate(pickedLastDay)}` : `Start leaving · last day ${formatDate(pickedLastDay)}`}
             </Button>
           </>
         }
       >
-        <Field label="Last day at work" hint={`Off the roster after ${formatDay(lastDay)}. Final pay is worked out to that day.`}>
-          <TextInput type="date" value={lastDay} onChange={(e) => setLastDay(e.target.value)} />
-        </Field>
+        <p className="mb-3 text-[13px] text-ink-2">
+          Last day at work: <span className="font-medium text-ink">{formatDay(pickedLastDay)}</span>. Off the roster after it; final pay is worked out to that day.
+        </p>
+        <DatePicker value={pickedLastDay} onChange={setLastDay} min={ctx.today} today={ctx.today} />
+      </Modal>
+
+      <Modal
+        open={callOff}
+        onClose={() => setCallOff(false)}
+        title={`Cancel ${person.name}'s leaving?`}
+        subtitle={leavingOn ? `The last day was to be ${formatDate(leavingOn)}.` : undefined}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setCallOff(false)}>
+              Keep the leaving
+            </Button>
+            <Button variant="danger" onClick={() => act(s.cancelLeaving(person.id), `${person.name} stays; the leaving is cancelled.`) && setCallOff(false)}>
+              Cancel leaving
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[13.5px] leading-relaxed text-ink-2">{person.name} stays on the team and on the roster, and the leaving checklist is removed.</p>
+      </Modal>
+
+      <Modal
+        open={!!moving}
+        onClose={() => {
+          setMoving(null)
+          setRange(null)
+        }}
+        title={moving ? `Change the dates of ${person.name}'s ${LEAVE_TYPES[moving.type].label.toLowerCase()}` : ''}
+        subtitle={moving ? `Now ${formatRange(moving.from, moving.to)}, ${moving.days} ${moving.days === 1 ? 'day' : 'days'}.` : undefined}
+        footer={
+          moving ? (
+            <>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setMoving(null)
+                  setRange(null)
+                }}
+              >
+                Back
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const r = range ?? { from: moving.from, to: moving.to }
+                  if (act(s.changeLeaveDates(moving.id, r.from, r.to), `${person.name}'s leave is now ${formatRange(r.from, r.to)}.`)) {
+                    setMoving(null)
+                    setRange(null)
+                  }
+                }}
+              >
+                Change to {formatRange((range ?? moving).from, (range ?? moving).to)}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        {moving && (
+          <RangePicker
+            from={(range ?? moving).from}
+            to={(range ?? moving).to}
+            onChange={(f, t) => setRange({ from: f, to: t })}
+            min={ctx.today}
+            today={ctx.today}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        open={!!cancelling}
+        onClose={() => setCancelling(null)}
+        title={cancelling ? `Cancel ${person.name}'s ${LEAVE_TYPES[cancelling.type].label.toLowerCase()}?` : ''}
+        subtitle={cancelling ? `${formatRange(cancelling.from, cancelling.to)}, ${cancelling.days} ${cancelling.days === 1 ? 'day' : 'days'}.` : undefined}
+        footer={
+          cancelling ? (
+            <>
+              <Button variant="ghost" onClick={() => setCancelling(null)}>
+                Keep the leave
+              </Button>
+              <Button variant="danger" onClick={() => act(s.cancelLeave(cancelling.id), `${person.name}'s leave for ${formatRange(cancelling.from, cancelling.to)} is cancelled.`) && setCancelling(null)}>
+                Cancel leave
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        <p className="text-[13.5px] leading-relaxed text-ink-2">The days go back to the balance, and {person.name} is back on the roster for them.</p>
       </Modal>
     </div>
   )

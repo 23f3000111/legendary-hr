@@ -68,15 +68,28 @@ export function TextArea({ className = '', ...rest }: TextareaHTMLAttributes<HTM
   return <textarea className={`${control(className)} min-h-[84px] rounded-[18px] px-4 py-2.5 text-[14px] ${className}`} {...rest} />
 }
 
+/**
+ * A drop-down that is always readable: it grows to its longest option (a
+ * width class given is a minimum, not a cap) and wears its own chevron, so
+ * the browser's arrow never sits on the words.
+ */
 export function Select({
   className = '',
   children,
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement>) {
+  const tokens = className.split(/\s+/).filter(Boolean)
+  const sizing = tokens.filter((t) => /^(w|min-w|max-w)-/.test(t)).map((t) => t.replace(/^w-(?!full|auto)/, 'min-w-'))
+  const rest2 = tokens.filter((t) => !/^(w|min-w|max-w)-/.test(t)).join(' ')
   return (
-    <select className={`${control(className)} h-10 rounded-full pl-4 pr-8 text-[14px] ${className}`} {...rest}>
-      {children}
-    </select>
+    <span className={`relative ${sizing.length ? `inline-block ${sizing.join(' ')}` : 'block w-full'}`}>
+      <select className={`${base} h-10 w-full appearance-none truncate rounded-full pl-4 pr-10 text-[14px] ${rest2}`} {...rest}>
+        {children}
+      </select>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
   )
 }
 

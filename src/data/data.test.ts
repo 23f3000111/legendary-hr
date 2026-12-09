@@ -1,3 +1,5 @@
+import { WITH_PHOTO } from './photos'
+import { makeSample } from './seed'
 import { describe, expect, it } from 'vitest'
 import { seedPeople, demoPassword, initialsOf, DEMO_PASSWORD } from './people'
 import { STORES, TOWNS, storesInTown, storeById } from './stores'
@@ -103,5 +105,14 @@ describe('public holidays', () => {
       '2026-12-11',
       '2026-12-25',
     ])
+  })
+})
+
+describe('stand-in portraits', () => {
+  it('has a file on disk for every portrait listed, and one for everyone in the sample', () => {
+    // The files themselves, found the way the build finds them.
+    const files = new Set(Object.keys(import.meta.glob('../../public/people/*.jpg')).map((f) => f.split('/').pop()!.replace('.jpg', '')))
+    for (const id of WITH_PHOTO) expect(files.has(id), id).toBe(true)
+    for (const p of makeSample('2026-12-01').people.filter((x) => x.employee)) expect(WITH_PHOTO.has(p.id), p.id).toBe(true)
   })
 })

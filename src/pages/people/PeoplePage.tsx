@@ -10,6 +10,7 @@ import { FilterChips } from '../../components/ui/Tabs'
 import { Icon } from '../../components/ui/icons'
 import { Modal } from '../../components/ui/Modal'
 import { PersonForm } from './PersonForm'
+import { PersonCard } from './PersonCard'
 import { useData } from '../../store/useData'
 import { useCan } from '../../store/useAuth'
 import { useCtx } from '../../lib/hooks'
@@ -32,16 +33,16 @@ export function statusBadges(p: Person, today: string) {
 }
 
 /** The hierarchy chart the client drew for the CRM, with the people on it. */
-function OrgChart({ people }: { people: Person[] }) {
+function OrgChart({ people, onOpen }: { people: Person[]; onOpen: (p: Person) => void }) {
   const by = (role: string) => people.filter((p) => p.role === role && p.status !== 'left')
   const Card = ({ p, note }: { p: Person; note?: string }) => (
-    <Link to={`/people/${p.id}`} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2 shadow-glass transition-colors hover:border-ink/30">
+    <button onClick={() => onOpen(p)} className="flex w-full items-center gap-2.5 rounded-[16px] border border-line bg-surface px-3 py-2 text-left shadow-glass transition-colors hover:border-ink/30">
       <Avatar person={p} size="sm" />
       <span className="min-w-0">
         <span className="block truncate text-[12.5px] font-medium text-ink">{p.name}</span>
         <span className="block truncate text-[10.5px] text-ink-3">{note ?? p.title}</span>
       </span>
-    </Link>
+    </button>
   )
   const Box = ({ title, list }: { title: string; list: Person[] }) => (
     <div className="rounded-2xl border border-line bg-surface-2 p-3">
@@ -91,9 +92,9 @@ function OrgChart({ people }: { people: Person[] }) {
                   {promoters
                     .filter((p) => p.town === t)
                     .map((p) => (
-                      <Link key={p.id} to={`/people/${p.id}`} title={p.name}>
+                      <button key={p.id} onClick={() => onOpen(p)} title={p.name} className="rounded-full">
                         <Avatar person={p} size="sm" />
-                      </Link>
+                      </button>
                     ))}
                 </div>
               </div>
@@ -127,6 +128,7 @@ export function PeoplePage() {
   const [town, setTown] = useState<string>('')
   const [q, setQ] = useState('')
   const [showLeft, setShowLeft] = useState(false)
+  const [card, setCard] = useState<Person | null>(null)
   const adding = params.get('add') === '1'
 
   const visible = s.people.filter((p) => !p.hidden && p.employee)
@@ -182,7 +184,7 @@ export function PeoplePage() {
 
       {view === 'chart' ? (
         <Panel className="p-4 sm:p-6">
-          <OrgChart people={visible} />
+          <OrgChart people={visible} onOpen={setCard} />
         </Panel>
       ) : (
         <>
@@ -213,7 +215,7 @@ export function PeoplePage() {
               <DataTable
                 rows={rows}
                 rowKey={(p) => p.id}
-                onRowClick={(p) => navigate(`/people/${p.id}`)}
+                onRowClick={(p) => setCard(p)}
                 empty={<p className="px-3 py-8 text-[13px] text-ink-3">Nobody matches. Clear the search or pick Everyone.</p>}
                 columns={[
                   {
@@ -256,6 +258,7 @@ export function PeoplePage() {
         </>
       )}
 
+      <PersonCard person={card} onClose={() => setCard(null)} />
       <Modal open={adding} onClose={() => setParams({})} title="Add a person" subtitle="They get a joining checklist, and Imran sets up their logins." width="max-w-xl">
         {adding && <PersonForm onDone={(id) => { setParams({}); if (id) navigate(`/people/${id}`) }} />}
       </Modal>

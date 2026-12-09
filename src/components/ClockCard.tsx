@@ -107,7 +107,7 @@ export function ClockCard({ person, ctx }: { person: Person; ctx: Ctx }) {
     title = `${LEAVE_TYPES[cell.type].label}${cell.pending ? ', MC with Kelly' : ''}`
     detail = 'Rest well. Nothing to clock today.'
   } else if (cell.kind === 'off') {
-    title = cell.reason === 'holiday' ? cell.holiday ?? 'Public holiday' : 'Weekend'
+    title = cell.reason === 'holiday' ? cell.holiday ?? 'Public holiday' : cell.reason === 'removed' ? 'Off the roster today' : 'Weekend'
     detail = 'Nothing to clock today.'
   }
 
@@ -223,7 +223,7 @@ export function ClockDial({ person, ctx }: { person: Person; ctx: Ctx }) {
     detail = `${formatClock(cell.start)} to ${formatClock(cell.end)}`
   } else if (cell.kind === 'rest') title = 'Your rest day'
   else if (cell.kind === 'leave') title = `${LEAVE_TYPES[cell.type].label}${cell.pending ? ', MC with Kelly' : ''}`
-  else if (cell.kind === 'off') title = cell.reason === 'holiday' ? (cell.holiday ?? 'Public holiday') : 'Weekend'
+  else if (cell.kind === 'off') title = cell.reason === 'holiday' ? (cell.holiday ?? 'Public holiday') : cell.reason === 'removed' ? 'Off the roster today' : 'Weekend'
 
   const canClock = person.clocks && !!plan
   const state = !day?.in ? 'out' : day.out ? 'done' : 'in'
@@ -239,7 +239,7 @@ export function ClockDial({ person, ctx }: { person: Person; ctx: Ctx }) {
     fraction = ctx.nowMin / (24 * 60)
   } else if (state === 'out') {
     centre = plan ? formatClock(plan.start).replace(/ (am|pm)$/, '') : 'Off'
-    caption = plan ? (ctx.nowMin < clockToMin(plan.start) ? 'your shift starts' : 'not clocked in yet') : title
+    caption = plan ? (ctx.nowMin < clockToMin(plan.start) ? 'your shift starts' : 'not clocked in yet') : 'nothing to clock today'
     fraction = 0
   } else {
     centre = `${pad(worked / 60)}:${pad(worked % 60)}`

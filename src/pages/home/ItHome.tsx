@@ -4,7 +4,7 @@ import { Avatar } from '../../components/ui/Avatar'
 import { useAct } from '../../components/Decisions'
 import { Hello } from '../../components/bento/Hello'
 import { Bento, Cell } from '../../components/bento/Bento'
-import { Spotlight } from '../../components/bento/Spotlight'
+import { Messages } from '../../components/bento/Messages'
 import { HourBars } from '../../components/bento/HourBars'
 import { Dial, DialCard, RoundAction } from '../../components/bento/Dial'
 import { Checklist } from '../../components/bento/Checklist'
@@ -33,7 +33,7 @@ export function ItHome() {
   const week = s.activity.filter((a) => a.at >= `${addDays(ctx.today, -7)}T00:00` && a.category !== 'sign-in')
   const dates = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i - 6))
   const daily = dates.map((d) => on(d).size)
-  const next = joining.sort((a, b) => a.joinedOn.localeCompare(b.joinedOn))[0]
+  joining.sort((a, b) => a.joinedOn.localeCompare(b.joinedOn))
 
   const inToday = logins.filter((p) => today.has(p.id) && !joining.includes(p)).length
   const inWeek = logins.filter((p) => !today.has(p.id) && thisWeek.has(p.id) && !joining.includes(p)).length
@@ -58,14 +58,7 @@ export function ItHome() {
         ]}
       />
 
-      <Bento className="grid-flow-dense md:grid-cols-2 xl:grid-cols-4">
-        <Cell>
-          {next ? (
-            <Spotlight person={next} label="Login to open" caption={`${next.title}, starts ${formatShort(next.joinedOn)}`} chip={next.username} to={`/people/${next.id}`} className="h-full" />
-          ) : (
-            <Spotlight person={me} label="You" chip={me.title} className="h-full" />
-          )}
-        </Cell>
+      <Bento className="grid-flow-dense md:grid-cols-2 xl:grid-cols-3">
 
         <Cell>
           <HourBars
@@ -120,7 +113,7 @@ export function ItHome() {
           </Panel>
         </Cell>
 
-        <Cell className="md:col-span-2 xl:col-span-3">
+        <Cell className="md:col-span-2 xl:col-span-2">
           <Panel className="h-full">
             <PanelHeader title="Latest changes" to="/activity" toLabel="The whole log" />
             <ul className="grid gap-x-6 px-3 pb-3 md:grid-cols-2">
@@ -145,6 +138,20 @@ export function ItHome() {
           </Panel>
         </Cell>
       </Bento>
+
+      <div className="mt-4">
+        <Messages
+          items={joining.map((p) => ({
+            key: p.id,
+            icon: 'userPlus' as const,
+            person: p,
+            title: `${p.name} starts ${formatShort(p.joinedOn)}: a login to open`,
+            body: `${p.title}${p.town ? `, ${p.town}` : ''}. Username ${p.username}.`,
+            to: `/people/${p.id}`,
+          }))}
+          meta="Who joins next and needs a login."
+        />
+      </div>
     </div>
   )
 }

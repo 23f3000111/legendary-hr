@@ -290,7 +290,7 @@ export function AppShell() {
           <BrandLogo className="w-[64px]" />
           People &amp; HR
         </span>
-        <span>Sample data in this browser only. Salaries, IC numbers and birthdays are invented.</span>
+        <span>Sample data in this browser only. Salaries, IC numbers and birthdays are invented; photos are AI-made stand-ins, not the staff.</span>
         <button
           onClick={() => setResetOpen(true)}
           className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 ring-1 ring-line-strong transition-colors hover:bg-surface hover:text-ink"

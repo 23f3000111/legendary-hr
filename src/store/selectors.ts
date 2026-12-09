@@ -156,18 +156,31 @@ export function townDay(s: HrState, town: Town, date: ISODate): { cells: Map<str
     s.people, s.leave, s.rosterEdits, s.settings,
   ])
   return remember(map, `${town}|${date}`, () => {
-    const team = s.people.filter((p) => p.role === 'promoter' && p.town === town && employedOn(p, date))
+    // The town's own promoters, and anyone lent to one of its counters for the day.
+    const team = s.people.filter((p) => p.role === 'promoter' && employedOn(p, date) && (p.town === town || lentTo(s, p.id, date) === town))
     const cells = new Map(team.map((p) => [p.id, cellOf(s, p.id, date)]))
     return { cells, coverage: coverage(town, date, cells, s.settings.needs) }
   })
 }
 
-/** The people of a town who could be rostered in a week, in a stable order. */
-export function townTeam(s: HrState, town: Town, monday: ISODate): Person[] {
-  const sunday = addDays(monday, 6)
-  return s.people
-    .filter((p) => p.role === 'promoter' && p.town === town && p.joinedOn <= sunday && (!p.leftOn || p.leftOn >= monday))
+/** The town a promoter from elsewhere is lent to on a day, by a hand change to one of its counters. */
+export function lentTo(s: HrState, personId: string, date: ISODate): Town | undefined {
+  const edit = s.rosterEdits[`${personId}|${date}`]
+  if (edit?.kind !== 'shift') return undefined
+  const town = storeById(edit.storeId)?.town
+  return town && town !== personOf(s, personId)?.town ? town : undefined
+}
+
+/** The people of a town who could be rostered in a week, in a stable order: its own, then anyone lent to it. */
+export function townTeam(s: HrState, town: Town, monday: ISODate, days = 7): Person[] {
+  const last = addDays(monday, days - 1)
+  const range = eachDay(monday, last)
+  const inRange = (p: Person) => p.joinedOn <= last && (!p.leftOn || p.leftOn >= monday)
+  const own = s.people.filter((p) => p.role === 'promoter' && p.town === town && inRange(p)).sort((a, b) => a.name.localeCompare(b.name))
+  const lent = s.people
+    .filter((p) => p.role === 'promoter' && p.town !== town && inRange(p) && range.some((d) => lentTo(s, p.id, d) === town))
     .sort((a, b) => a.name.localeCompare(b.name))
+  return [...own, ...lent]
 }
 
 export function weekOf(s: HrState, town: Town, monday: ISODate) {

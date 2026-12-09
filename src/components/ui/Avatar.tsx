@@ -1,4 +1,5 @@
 import type { Accent, Person } from '../../domain/types'
+import { photoOf } from '../../data/photos'
 
 /**
  * Four warm tints for faces without a photo, named as the accents always were.
@@ -30,8 +31,8 @@ export function Avatar({
   photo,
   className = '',
 }: {
-  person: Pick<Person, 'initials' | 'accent' | 'name'>
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  person: Pick<Person, 'initials' | 'accent' | 'name'> & { id?: string }
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   presence?: Presence
   /** A clock in selfie, when there is one. */
   photo?: string
@@ -43,13 +44,15 @@ export function Avatar({
     md: 'h-9 w-9 text-[12px]',
     lg: 'h-12 w-12 text-[15px]',
     xl: 'h-16 w-16 text-[19px]',
+    '2xl': 'h-24 w-24 text-[26px]',
   }[size]
+  const src = photo ?? photoOf(person.id)
   return (
     <span
       title={person.name}
       className={`relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-medium tracking-[0.02em] text-[#1E1B16] ${ACCENT_TINT[person.accent]} ${box} ${RING[presence]} ${className}`}
     >
-      {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : person.initials}
+      {src ? <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" /> : person.initials}
     </span>
   )
 }

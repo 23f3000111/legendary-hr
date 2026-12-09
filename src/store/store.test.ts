@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeSample } from '../data/seed'
-import { balancesOf, cellOf, dayOf, otForRun, pendingFor, runLines, type Ctx } from './selectors'
+import { balancesOf, cellOf, dayOf, otForRun, pendingFor, planOf, runLines, townDay, townTeam, type Ctx } from './selectors'
+import { storesInTown } from '../data/stores'
 import { useData } from './useData'
 import { useAuth } from './useAuth'
 import { monthSummary } from '../domain/attendance'
@@ -124,5 +125,80 @@ describe('actions', () => {
   it("keeps Kelly from changing the roster's history before today", () => {
     as('kelly')
     expect(useData.getState().setCell('leekwansern', '2026-11-20', { kind: 'rest' }).ok).toBe(false)
+  })
+})
+
+describe('changes asked for on 9 December', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-01T02:00:00Z')) // 10:00 in Kuala Lumpur
+    useData.getState().resetSample('2026-12-01')
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const as = (id: string) => useAuth.setState({ userId: id })
+
+  it('takes a promoter off the roster for a day, and puts them back', () => {
+    as('kelly')
+    expect(useData.getState().setCell('leekwansern', '2026-12-03', { kind: 'off' }).ok).toBe(true)
+    expect(cellOf(useData.getState(), 'leekwansern', '2026-12-03')).toMatchObject({ kind: 'off', reason: 'removed' })
+    expect(planOf(useData.getState(), 'leekwansern', '2026-12-03')).toBeNull()
+    expect(useData.getState().setCell('leekwansern', '2026-12-03', null).ok).toBe(true)
+    expect(cellOf(useData.getState(), 'leekwansern', '2026-12-03').kind).not.toBe('off')
+  })
+
+  it("counts a promoter lent to another town on that town's roster, and not at home", () => {
+    as('kelly')
+    const store = storesInTown('KLIA', '2026-12-03')[0]
+    const shift = store.shifts[0].code
+    expect(useData.getState().setCell('leekwansern', '2026-12-03', { kind: 'shift', storeId: store.id, shift }).ok).toBe(true)
+    const s = useData.getState()
+    expect(townDay(s, 'KLIA', '2026-12-03').coverage.find((c) => c.storeId === store.id && c.shift === shift)!.people).toContain('leekwansern')
+    expect(townTeam(s, 'KLIA', '2026-11-30').map((p) => p.id)).toContain('leekwansern')
+    expect(townDay(s, 'Kuala Lumpur', '2026-12-03').coverage.some((c) => c.people.includes('leekwansern'))).toBe(false)
+  })
+
+  it('moves a leave request to new dates and counts its days again', () => {
+    as('leekwansern')
+    expect(useData.getState().applyLeave({ type: 'annual', from: '2026-12-16', to: '2026-12-17', reason: 'Family' }).ok).toBe(true)
+    const req = useData.getState().leave.find((l) => l.personId === 'leekwansern' && l.from === '2026-12-16')!
+    expect(req.days).toBe(2)
+    expect(useData.getState().changeLeaveDates(req.id, '2026-12-16', '2026-12-18').ok).toBe(true)
+    const moved = useData.getState().leave.find((l) => l.id === req.id)!
+    expect([moved.from, moved.to, moved.days]).toEqual(['2026-12-16', '2026-12-18', 3])
+  })
+
+  it('will not move leave onto days other leave already holds, or leave that has started', () => {
+    as('leekwansern')
+    useData.getState().applyLeave({ type: 'annual', from: '2026-12-16', to: '2026-12-16', reason: 'A' })
+    useData.getState().applyLeave({ type: 'annual', from: '2026-12-18', to: '2026-12-18', reason: 'B' })
+    const a = useData.getState().leave.find((l) => l.personId === 'leekwansern' && l.from === '2026-12-16')!
+    expect(useData.getState().changeLeaveDates(a.id, '2026-12-16', '2026-12-18').ok).toBe(false)
+    const started = useData.getState().leave.find((l) => l.status === 'approved' && l.from <= '2026-12-01' && l.to >= '2026-12-01')
+    if (started) {
+      as('chloe')
+      expect(useData.getState().changeLeaveDates(started.id, '2026-12-20', '2026-12-21').ok).toBe(false)
+    }
+  })
+
+  it('changes the last day of someone leaving, and cancels the leaving', () => {
+    as('chloe')
+    expect(useData.getState().startJourney('leekwansern', 'leaving', '2027-01-15').ok).toBe(true)
+    expect(useData.getState().changeLastDay('leekwansern', '2027-01-31').ok).toBe(true)
+    let s = useData.getState()
+    expect(s.people.find((p) => p.id === 'leekwansern')!.leftOn).toBe('2027-01-31')
+    expect(s.journeys.find((j) => j.personId === 'leekwansern' && j.kind === 'leaving' && !j.closedAt)!.dueOn).toBe('2027-01-31')
+    expect(useData.getState().cancelLeaving('leekwansern').ok).toBe(true)
+    s = useData.getState()
+    expect(s.people.find((p) => p.id === 'leekwansern')!.leftOn).toBeUndefined()
+    expect(s.journeys.some((j) => j.personId === 'leekwansern' && j.kind === 'leaving' && !j.closedAt)).toBe(false)
+  })
+
+  it('lets only HR change or cancel a leaving', () => {
+    as('chloe')
+    useData.getState().startJourney('leekwansern', 'leaving', '2027-01-15')
+    as('leekwansern')
+    expect(useData.getState().cancelLeaving('leekwansern').ok).toBe(false)
+    expect(useData.getState().changeLastDay('leekwansern', '2027-02-01').ok).toBe(false)
   })
 })

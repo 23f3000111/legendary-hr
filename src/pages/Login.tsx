@@ -162,7 +162,7 @@ export function Login() {
         )}
         <p className="mt-5 text-[12.5px] leading-relaxed text-ink-3">
           Every figure here is sample data kept in this browser. Names and roles come from the CRM; salaries, IC numbers,
-          birthdays and leave are invented.
+          birthdays and leave are invented, and the photos are AI-made stand-ins, not the staff.
         </p>
       </div>
     </div>

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Panel, PanelHeader } from '../../components/ui/Panel'
 import { buttonClasses } from '../../components/ui/Button'
@@ -10,15 +9,15 @@ import { Bento, Cell } from '../../components/bento/Bento'
 import { HourBars } from '../../components/bento/HourBars'
 import { Dial, DialCard, RoundAction } from '../../components/bento/Dial'
 import { Accordion, FoldLine } from '../../components/bento/Accordion'
-import { WeekCalendar } from '../../components/bento/WeekCalendar'
+import { TeamCalendar } from '../../components/bento/TeamCalendar'
+import { Messages, homeMessages } from '../../components/bento/Messages'
 import { useData } from '../../store/useData'
 import { useMe } from '../../store/useAuth'
 import { useCtx } from '../../lib/hooks'
 import { otForRun, payInputOf, pendingFor, payrollPeople, runLines, runOf, unpaidDaysIn } from '../../store/selectors'
 import { payByMonth } from '../../store/insights'
-import { weekEvents } from '../../store/week'
 import { runTotals } from '../../domain/payroll'
-import { addDays, addMonths, DAYS_LONG, formatDate, formatMonth, lastDayOf, monthOf, monthShort, weekday, weekStart, yearOf } from '../../domain/dates'
+import { addMonths, DAYS_LONG, formatDate, formatMonth, lastDayOf, monthOf, monthShort, weekday, yearOf } from '../../domain/dates'
 import { compact, rm, rmWhole, round2 } from '../../domain/money'
 import { firstName, greeting, RUN_WORD } from '../../lib/labels'
 
@@ -34,7 +33,6 @@ export function FinanceHome() {
   const me = useMe()!
   const ctx = useCtx()
   const s = useData()
-  const [monday, setMonday] = useState(() => weekStart(ctx.today))
   const month = monthOf(ctx.today)
   const last = addMonths(month, -1)
   const current = runTotals(runLines(s, month, ctx))
@@ -236,21 +234,14 @@ export function FinanceHome() {
         </Cell>
 
         <Cell className="md:col-span-2">
-          <Panel className="h-full">
-            <PanelHeader title="This week" meta="Pay day, payments due, holidays and leave." />
-            <WeekCalendar
-              monday={monday}
-              today={ctx.today}
-              onWeek={(d) => setMonday(addDays(monday, 7 * d))}
-              events={weekEvents(s, ctx, monday, ['pay', 'statutory', 'holidays', 'joiners', 'leave'])}
-            />
-          </Panel>
+          <TeamCalendar ctx={ctx} kinds={['pay', 'statutory', 'holidays', 'joiners', 'leave']} meta="Pay day, payments due, holidays and leave. Click a day for each store and each member." />
         </Cell>
       </Bento>
 
-      <Panel className="mt-4">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-2">
+      <Panel>
         <PanelHeader title={`Before ${formatMonth(month)}'s run goes`} meta="What the run still needs. It can be sent once the month is over." />
-        <ul className="grid gap-x-8 gap-y-3 px-5 pb-5 sm:px-6 md:grid-cols-2">
+        <ul className="grid gap-y-3 px-5 pb-5 sm:px-6">
           {checks.map((c) => (
             <li key={c.text} className="flex items-start gap-3 text-[13.5px] text-ink-2">
               <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${c.done ? 'bg-honey text-[#1E1B16]' : 'bg-warn-soft text-warn'}`}>
@@ -261,6 +252,8 @@ export function FinanceHome() {
           ))}
         </ul>
       </Panel>
+      <Messages items={homeMessages(s, ctx, ['joiners', 'holidays'])} meta="Who joins next and what is coming. Nothing here needs a decision." />
+      </div>
     </div>
   )
 }

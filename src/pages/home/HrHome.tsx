@@ -5,23 +5,21 @@ import { Button, buttonClasses } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/ui/icons'
 import { Notice } from '../../components/ui/Notice'
-import { UpcomingPanel } from './Upcoming'
 import { useAct } from '../../components/Decisions'
 import { Hello } from '../../components/bento/Hello'
 import { Bento, Cell } from '../../components/bento/Bento'
-import { Spotlight } from '../../components/bento/Spotlight'
 import { HourBars } from '../../components/bento/HourBars'
 import { Dial, DialCard, RoundAction } from '../../components/bento/Dial'
 import { Checklist, Phases } from '../../components/bento/Checklist'
-import { WeekCalendar } from '../../components/bento/WeekCalendar'
+import { TeamCalendar } from '../../components/bento/TeamCalendar'
+import { Messages, homeMessages } from '../../components/bento/Messages'
 import { useData } from '../../store/useData'
 import { useMe } from '../../store/useAuth'
 import { useCtx } from '../../lib/hooks'
 import { isAway, personOf } from '../../store/selectors'
 import { upcoming } from '../../store/insights'
-import { weekEvents } from '../../store/week'
 import { audienceIncludes } from '../notices/NoticesPage'
-import { addDays, DAYS, DAYS_LONG, formatDate, formatDay, formatRange, formatShort, weekday, weekStart } from '../../domain/dates'
+import { addDays, DAYS, DAYS_LONG, formatDate, formatDay, formatRange, formatShort, weekday } from '../../domain/dates'
 import { OWNER_LABEL } from '../../data/journeys'
 import { LEAVE_TYPES } from '../../domain/leave'
 import { firstName, greeting } from '../../lib/labels'
@@ -32,7 +30,6 @@ export function HrHome() {
   const ctx = useCtx()
   const s = useData()
   const act = useAct()
-  const [monday, setMonday] = useState(() => weekStart(ctx.today))
   const u = upcoming(s, ctx)
 
   const staff = s.people.filter((p) => p.employee && p.status !== 'left' && !p.hidden)
@@ -88,19 +85,44 @@ export function HrHome() {
       />
 
       <Bento className="grid-flow-dense md:grid-cols-2 xl:grid-cols-4">
-        <Cell>
-          {u.joiners[0] ? (
-            <Spotlight
-              person={u.joiners[0]}
-              label="Joins next"
-              caption={`${u.joiners[0].title}, ${u.joiners[0].town ?? 'head office'}`}
-              chip={formatShort(u.joiners[0].joinedOn)}
-              to={`/people/${u.joiners[0].id}`}
-              className="h-full"
-            />
-          ) : (
-            <Spotlight person={me} label="You" chip={me.title} className="h-full" />
-          )}
+        <Cell className="md:col-span-2 xl:col-span-3">
+          <TeamCalendar ctx={ctx} kinds={['joiners', 'training', 'holidays', 'leave', 'probation', 'birthdays']} meta="First days, leave, training, holidays and birthdays. Click a day for each store and each member." />
+        </Cell>
+        <Cell className="md:col-span-2 xl:relative xl:col-span-1 xl:row-span-2">
+          <Panel className="flex h-full flex-col xl:absolute xl:inset-0">
+            <PanelHeader title="Joining & leaving" to="/onboarding" toLabel="All checklists" />
+            <div className="max-h-[720px] min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4 sm:px-5 xl:max-h-none">
+              {open.length === 0 ? (
+                <p className="px-1 text-[13px] text-ink-3">No one is joining or leaving right now.</p>
+              ) : (
+                <>
+                  <Phases
+                    selected={Math.max(0, open.slice(0, 3).findIndex((j) => j.id === journey?.id))}
+                    onSelect={(i) => setChosen(open[i].id)}
+                    phases={open.slice(0, 3).map((j) => ({
+                      label: `${personOf(s, j.personId)?.name.split(' ')[0]} · ${j.kind === 'joining' ? 'in' : 'out'} ${formatShort(j.dueOn)}`,
+                      done: j.tasks.filter((t) => t.doneAt).length,
+                      total: j.tasks.length,
+                    }))}
+                  />
+                  {journey && jp && (
+                    <Checklist
+                      title={`${jp.name.split(' ')[0]}'s ${journey.kind === 'joining' ? 'joining' : 'leaving'} tasks`}
+                      items={journey.tasks.map((t) => ({
+                        id: t.id,
+                        label: t.label,
+                        sub: t.doneAt ? `Done ${formatShort(t.doneAt.slice(0, 10))}` : t.owner === 'chloe' ? 'Yours' : undefined,
+                        icon: journey.kind === 'joining' ? 'userPlus' : 'userMinus',
+                        done: !!t.doneAt,
+                        owner: OWNER_LABEL[t.owner].split(' ')[0],
+                        onTick: t.owner === 'chloe' ? () => act(s.tickTask(journey.id, t.id), `Ticked "${t.label}".`) : undefined,
+                      }))}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          </Panel>
         </Cell>
 
         <Cell>
@@ -147,42 +169,6 @@ export function HrHome() {
           />
         </Cell>
 
-        <Cell className="md:col-span-2 xl:relative xl:col-span-1 xl:row-span-2">
-          <Panel className="flex h-full flex-col xl:absolute xl:inset-0">
-            <PanelHeader title="Joining & leaving" to="/onboarding" toLabel="All checklists" />
-            <div className="max-h-[720px] min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4 sm:px-5 xl:max-h-none">
-              {open.length === 0 ? (
-                <p className="px-1 text-[13px] text-ink-3">No one is joining or leaving right now.</p>
-              ) : (
-                <>
-                  <Phases
-                    selected={Math.max(0, open.slice(0, 3).findIndex((j) => j.id === journey?.id))}
-                    onSelect={(i) => setChosen(open[i].id)}
-                    phases={open.slice(0, 3).map((j) => ({
-                      label: `${personOf(s, j.personId)?.name.split(' ')[0]} · ${j.kind === 'joining' ? 'in' : 'out'} ${formatShort(j.dueOn)}`,
-                      done: j.tasks.filter((t) => t.doneAt).length,
-                      total: j.tasks.length,
-                    }))}
-                  />
-                  {journey && jp && (
-                    <Checklist
-                      title={`${jp.name.split(' ')[0]}'s ${journey.kind === 'joining' ? 'joining' : 'leaving'} tasks`}
-                      items={journey.tasks.map((t) => ({
-                        id: t.id,
-                        label: t.label,
-                        sub: t.doneAt ? `Done ${formatShort(t.doneAt.slice(0, 10))}` : t.owner === 'chloe' ? 'Yours' : undefined,
-                        icon: journey.kind === 'joining' ? 'userPlus' : 'userMinus',
-                        done: !!t.doneAt,
-                        owner: OWNER_LABEL[t.owner].split(' ')[0],
-                        onTick: t.owner === 'chloe' ? () => act(s.tickTask(journey.id, t.id), `Ticked "${t.label}".`) : undefined,
-                      }))}
-                    />
-                  )}
-                </>
-              )}
-            </div>
-          </Panel>
-        </Cell>
 
         <Cell>
           <Panel id="probation" className="h-full">
@@ -209,17 +195,6 @@ export function HrHome() {
           </Panel>
         </Cell>
 
-        <Cell className="md:col-span-2">
-          <Panel className="h-full">
-            <PanelHeader title="This week" meta="First days, leave, training, holidays and birthdays." />
-            <WeekCalendar
-              monday={monday}
-              today={ctx.today}
-              onWeek={(d) => setMonday(addDays(monday, 7 * d))}
-              events={weekEvents(s, ctx, monday, ['joiners', 'training', 'holidays', 'leave', 'probation', 'birthdays'])}
-            />
-          </Panel>
-        </Cell>
       </Bento>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
@@ -229,7 +204,7 @@ export function HrHome() {
               {myLeave.map((l) => `Your ${LEAVE_TYPES[l.type].label.toLowerCase()} for ${formatRange(l.from, l.to)} is waiting for Davy.`).join('\n')}
             </Notice>
           )}
-          <UpcomingPanel ctx={ctx} show={['papers', 'birthdays', 'holidays']} />
+          <Messages items={homeMessages(s, ctx, ['joiners', 'probation', 'documents', 'birthdays', 'holidays'])} />
         </div>
         <Panel>
           <PanelHeader title="Notices" to="/notices" toLabel="All notices" />

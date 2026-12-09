@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Accent, Person } from '../../domain/types'
+import { photoOf } from '../../data/photos'
 
 /** Warm light behind a face without a photo, one per accent: honey, sandalwood, vetiver, rose. */
 const ART: Record<Accent, string> = {
@@ -28,7 +29,7 @@ export function Spotlight({
   label,
   className = '',
 }: {
-  person: Pick<Person, 'name' | 'initials' | 'accent' | 'title'>
+  person: Pick<Person, 'name' | 'initials' | 'accent' | 'title'> & { id?: string }
   photo?: string
   caption?: ReactNode
   chip?: ReactNode
@@ -37,6 +38,8 @@ export function Spotlight({
   label?: string
   className?: string
 }) {
+  // Today's clock in selfie first, then the stand-in portrait, then the initials in warm light.
+  photo = photo ?? photoOf(person.id)
   return (
     <article className={`relative isolate flex min-h-[290px] flex-col justify-between overflow-hidden rounded-card shadow-glass ${className}`}>
       {photo ? (

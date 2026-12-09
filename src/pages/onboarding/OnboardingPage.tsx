@@ -93,7 +93,7 @@ export function OnboardingPage() {
     <div className="space-y-5">
       <PageHeader
         title="Joining and leaving"
-        meta="Every joiner and leaver gets a checklist that names who does what: Chloe the papers and training, Kelly the counter, Finance the statutory and final pay, Imran the logins."
+        meta="Every joiner and leaver gets a checklist that names who does what: Chloe the documents and training, Kelly the counter, Finance the statutory and final pay, Imran the logins."
         actions={
           can.managePeople && (
             <Link to="/people?add=1" className={buttonClasses('primary')}>

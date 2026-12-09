@@ -1,28 +1,55 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Panel, PanelHeader } from '../../components/ui/Panel'
 import { buttonClasses } from '../../components/ui/Button'
+import { Avatar } from '../../components/ui/Avatar'
+import { Icon } from '../../components/ui/icons'
 import { CountersBoard } from '../../components/StoreBoard'
 import { ClaimDecision, FixDecision, LeaveDecision, OvertimeDecision, RunDecision } from '../../components/Decisions'
 import { Hello } from '../../components/bento/Hello'
 import { Bento, Cell } from '../../components/bento/Bento'
-import { Spotlight } from '../../components/bento/Spotlight'
-import { HourBars } from '../../components/bento/HourBars'
 import { Dial, DialCard, RoundAction } from '../../components/bento/Dial'
 import { Accordion, FoldLine } from '../../components/bento/Accordion'
-import { WeekCalendar } from '../../components/bento/WeekCalendar'
+import { TeamCalendar } from '../../components/bento/TeamCalendar'
+import { Messages, homeMessages } from '../../components/bento/Messages'
 import { useData } from '../../store/useData'
 import { useCan, useMe } from '../../store/useAuth'
 import { useCtx } from '../../lib/hooks'
 import { boardOf, pendingFor, runLines, runOf } from '../../store/selectors'
-import { companyPending, payByMonth, upcoming } from '../../store/insights'
+import { awayToday, companyPending, payByMonth } from '../../store/insights'
 import { teamToday } from '../../store/today'
-import { hoursByDay, hm } from '../../store/hours'
-import { weekEvents } from '../../store/week'
-import { runTotals } from '../../domain/payroll'
-import { addDays, addMonths, DAYS, DAYS_LONG, formatDate, formatDay, formatMonth, formatShort, monthOf, weekday, weekStart, yearOf } from '../../domain/dates'
+import { addMonths, DAYS_LONG, formatDate, formatDay, formatMonth, monthOf, weekday, yearOf } from '../../domain/dates'
 import { rm, rmWhole } from '../../domain/money'
+import { runTotals } from '../../domain/payroll'
+import { shiftOf, storeById } from '../../data/stores'
 import { firstName, greeting, RUN_WORD } from '../../lib/labels'
+
+/** A card that opens like a drop-down menu: closed, it shows one line and a figure. */
+function DropCard({ title, figure, children }: { title: string; figure: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Panel className="h-full">
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center gap-3 px-5 py-5 text-left sm:px-6">
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-[18px] text-ink">{title}</span>
+          <span className="block text-[13px] text-ink-3">{open ? 'Close to fold it away.' : 'Open for the figures.'}</span>
+        </span>
+        <span className="readout text-[15px] text-ink">{figure}</span>
+        <span className={`flex h-8 w-8 items-center justify-center rounded-full bg-sunken transition-transform duration-300 ${open ? 'rotate-180' : ''}`}>
+          <Icon name="chevronDown" className="h-4 w-4 text-ink-2" />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Panel>
+  )
+}
 
 /** Davy's screen, and the founder's, which is the same with every button gone. */
 export function LeadershipHome() {
@@ -30,24 +57,17 @@ export function LeadershipHome() {
   const can = useCan()
   const ctx = useCtx()
   const s = useData()
-  const [monday, setMonday] = useState(() => weekStart(ctx.today))
 
   const team = teamToday(s, ctx)
   const boards = boardOf(s, ctx)
   const onShiftNow = boards.flatMap((b) => b.people).filter((p) => p.state !== 'upcoming' && p.state !== 'done')
   const inNow = onShiftNow.filter((p) => p.state === 'in' || p.state === 'late').length
-  const shortToday = boards.reduce((a, b) => a + b.short, 0)
+  const shortToday = boards.filter((b) => b.short > 0)
+  const away = awayToday(s, ctx)
   const mine = pendingFor(s, me.id, ctx)
   const company = companyPending(s, ctx)
   const waiting = can.canEdit ? mine.total : company.leave + company.claims + company.overtime + company.fixes + company.runs
   const staff = s.people.filter((p) => p.employee && p.status !== 'left' && p.joinedOn <= ctx.today)
-
-  // Hours at the counters, the last seven days.
-  const promoters = staff.filter((p) => p.role === 'promoter').map((p) => p.id)
-  const dates = Array.from({ length: 7 }, (_, i) => addDays(ctx.today, i - 6))
-  const hours = hoursByDay(s, ctx, promoters, dates)
-  const past = hours.slice(0, 6).filter((h) => h.people > 0)
-  const avg = past.length ? past.reduce((a, h) => a + h.minutes, 0) / past.length : 0
 
   // Pay this year, the runs already sent.
   const lastMonth = addMonths(monthOf(ctx.today), -1)
@@ -56,8 +76,6 @@ export function LeadershipHome() {
   const pay = payByMonth(s, ctx, yearOf(ctx.today)).filter((r) => runOf(s, r.month)?.status !== 'open')
   const ytd = (f: (r: (typeof pay)[number]) => number) => pay.reduce((a, r) => a + f(r), 0)
   const through = formatMonth(pay[pay.length - 1]?.month ?? lastMonth).split(' ')[0]
-
-  const joiner = upcoming(s, ctx).joiners[0]
 
   return (
     <div>
@@ -79,67 +97,8 @@ export function LeadershipHome() {
       />
 
       <Bento className="grid-flow-dense md:grid-cols-2 xl:grid-cols-4">
-        <Cell>
-          {joiner ? (
-            <Spotlight
-              person={joiner}
-              label="Joins next"
-              caption={`${joiner.title}, ${joiner.town ?? 'head office'}`}
-              chip={formatShort(joiner.joinedOn)}
-              to="/onboarding"
-              className="h-full"
-            />
-          ) : (
-            <Spotlight person={me} label="You" chip={me.title} className="h-full" />
-          )}
-        </Cell>
-
-        <Cell>
-          <HourBars
-            title="Hours at the counters"
-            to="/attendance"
-            toLabel="Attendance"
-            figure={`${(avg / 60).toFixed(1)} h`}
-            figureNote={
-              <>
-                A promoter's average day,
-                <br />
-                the last seven days
-              </>
-            }
-            bars={hours.map((h, i) => ({
-              key: h.date,
-              label: DAYS[weekday(h.date)].charAt(0),
-              value: h.minutes,
-              muted: h.people === 0,
-              detail: h.people ? `${formatDay(h.date)} · ${hm(h.minutes)} on average · ${h.people} clocked in${i === 6 ? ' so far' : ''}` : `${formatDay(h.date)} · nobody clocked in`,
-            }))}
-            highlight={6}
-            format={hm}
-            scaleTo={9 * 60}
-          />
-        </Cell>
-
-        <Cell>
-          <DialCard
-            title="At the counters now"
-            to="/attendance"
-            toLabel="Attendance"
-            dial={
-              <Dial
-                fraction={onShiftNow.length ? inNow / onShiftNow.length : 0}
-                centre={onShiftNow.length ? `${inNow}/${onShiftNow.length}` : inNow}
-                caption={onShiftNow.length ? 'on shift and clocked in' : 'nobody is on shift right now'}
-                label={`${inNow} of ${onShiftNow.length} people on shift are clocked in`}
-              />
-            }
-            foot={
-              shortToday > 0
-                ? `${shortToday} ${shortToday === 1 ? 'shift is' : 'shifts are'} short today. ${team.late.length} in late.`
-                : `Every counter is covered today. ${team.late.length} in late.`
-            }
-            action={<RoundAction to="/roster" label="Open the roster" icon="calendar" />}
-          />
+        <Cell className="md:col-span-2 xl:col-span-3">
+          <TeamCalendar ctx={ctx} kinds={['pay', 'statutory', 'holidays', 'training', 'joiners', 'leave', 'probation', 'birthdays']} />
         </Cell>
 
         <Cell className="md:col-span-2 xl:relative xl:col-span-1 xl:row-span-2">
@@ -198,70 +157,101 @@ export function LeadershipHome() {
         </Cell>
 
         <Cell>
+          <DialCard
+            title="At the counters now"
+            to="/attendance"
+            toLabel="Attendance"
+            dial={
+              <Dial
+                fraction={onShiftNow.length ? inNow / onShiftNow.length : 0}
+                centre={onShiftNow.length ? `${inNow}/${onShiftNow.length}` : inNow}
+                caption={onShiftNow.length ? 'on shift and clocked in' : 'nobody is on shift right now'}
+                label={`${inNow} of ${onShiftNow.length} people on shift are clocked in`}
+              />
+            }
+            foot={`${team.late.length} in late today.`}
+            action={<RoundAction to="/roster" label="Open the roster" icon="calendar" />}
+          />
+        </Cell>
+
+        <Cell>
           <Panel className="h-full">
-            <PanelHeader title="Pay this year" to="/payroll" toLabel="Payroll" />
-            <Accordion
-              defaultOpen="run"
-              items={[
-                {
-                  id: 'run',
-                  title: `${formatMonth(lastMonth)} run`,
-                  value: run ? RUN_WORD[run.status].text : 'Not started',
-                  body: (
-                    <>
-                      <FoldLine label="Net pay" value={rm(runTotal?.net ?? 0)} />
-                      <FoldLine label="People paid" value={runTotal?.people ?? 0} />
-                      <FoldLine label="Cost to the company" value={rm(runTotal?.employerCost ?? 0)} />
-                      <FoldLine label="Pay day" value={run ? formatDate(run.payDate) : 'n/a'} />
-                      <Link to={`/payroll/${lastMonth}`} className={`${buttonClasses('secondary', 'sm')} mt-2`}>
-                        Open the run
-                      </Link>
-                    </>
-                  ),
-                },
-                {
-                  id: 'wages',
-                  title: 'Basic and allowances',
-                  value: rmWhole(ytd((r) => r.wages)),
-                  body: <FoldLine label={`January to ${through}`} value={rm(ytd((r) => r.wages))} />,
-                },
-                {
-                  id: 'extras',
-                  title: 'Overtime and incentives',
-                  value: rmWhole(ytd((r) => r.extras)),
-                  body: <FoldLine label={`January to ${through}`} value={rm(ytd((r) => r.extras))} />,
-                },
-                {
-                  id: 'employer',
-                  title: 'EPF, SOCSO, EIS, HRDF',
-                  value: rmWhole(ytd((r) => r.employer)),
-                  body: (
-                    <>
-                      <FoldLine label="The company's share" value={rm(ytd((r) => r.employer))} />
-                      <FoldLine label={`January to ${through}, all of it`} value={rm(ytd((r) => r.wages + r.extras + r.employer))} />
-                    </>
-                  ),
-                },
-              ]}
-            />
+            <PanelHeader title="Away today" meta={away.length ? `${away.length} off work.` : 'Nobody is off today.'} to="/leave" toLabel="Leave" />
+            <ul className="px-3 pb-3">
+              {away.map((a) => (
+                <li key={a.person.id}>
+                  <Link to={`/people/${a.person.id}`} className="flex items-center gap-3 rounded-[16px] px-2 py-2 transition-colors hover:bg-sunken/60">
+                    <Avatar person={a.person} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] text-ink">{a.person.name}</span>
+                      <span className="block truncate text-[11.5px] text-ink-3">
+                        {a.pending ? 'Reported sick this morning' : `${a.leave.type === 'sick' ? 'Sick leave' : 'On leave'}${a.leave.to === ctx.today ? ', back tomorrow' : ` until ${formatDay(a.leave.to)}`}`}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Panel>
         </Cell>
 
-        <Cell className="md:col-span-2">
+        <Cell>
           <Panel className="h-full">
-            <PanelHeader title="This week" meta="Leave, holidays, training, first days and pay day." />
-            <WeekCalendar
-              monday={monday}
-              today={ctx.today}
-              onWeek={(d) => setMonday(addDays(monday, 7 * d))}
-              events={weekEvents(s, ctx, monday, ['pay', 'statutory', 'holidays', 'training', 'joiners', 'leave', 'probation', 'birthdays'])}
-            />
+            <PanelHeader title="Counters short today" meta={shortToday.length ? 'Kelly fills these from the people free.' : 'Every counter is covered today.'} to="/roster" toLabel="Roster" />
+            <ul className="px-3 pb-3">
+              {shortToday.flatMap((b) =>
+                b.coverage
+                  .filter((c) => c.short > 0)
+                  .map((c) => (
+                    <li key={b.storeId + c.shift} className="flex items-center justify-between gap-3 rounded-[16px] px-3 py-2.5 text-[13px]">
+                      <span className="text-ink">
+                        {storeById(b.storeId)?.shortName} {shiftOf(b.storeId, c.shift)?.label.toLowerCase()}
+                      </span>
+                      <span className="rounded-full bg-critical-soft px-2.5 py-0.5 text-[11.5px] text-critical">{c.short === c.need ? 'nobody' : `${c.short} short`}</span>
+                    </li>
+                  )),
+              )}
+            </ul>
           </Panel>
         </Cell>
       </Bento>
 
       <div className="mt-4">
         <CountersBoard ctx={ctx} />
+      </div>
+
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-2">
+        <Messages items={homeMessages(s, ctx, ['joiners', 'hours', 'probation', 'documents', 'holidays'])} />
+        <DropCard title="Pay this year" figure={rmWhole(ytd((r) => r.wages + r.extras + r.employer))}>
+          <Accordion
+            items={[
+              {
+                id: 'run',
+                title: `${formatMonth(lastMonth)} run`,
+                value: run ? RUN_WORD[run.status].text : 'Not started',
+                body: (
+                  <>
+                    <FoldLine label="Net pay" value={rm(runTotal?.net ?? 0)} />
+                    <FoldLine label="People paid" value={runTotal?.people ?? 0} />
+                    <FoldLine label="Cost to the company" value={rm(runTotal?.employerCost ?? 0)} />
+                    <FoldLine label="Pay day" value={run ? formatDate(run.payDate) : 'n/a'} />
+                    <Link to={`/payroll/${lastMonth}`} className={`${buttonClasses('secondary', 'sm')} mt-2`}>
+                      Open the run
+                    </Link>
+                  </>
+                ),
+              },
+              { id: 'wages', title: 'Basic and allowances', value: rmWhole(ytd((r) => r.wages)), body: <FoldLine label={`January to ${through}`} value={rm(ytd((r) => r.wages))} /> },
+              { id: 'extras', title: 'Overtime and incentives', value: rmWhole(ytd((r) => r.extras)), body: <FoldLine label={`January to ${through}`} value={rm(ytd((r) => r.extras))} /> },
+              {
+                id: 'employer',
+                title: 'EPF, SOCSO, EIS, HRDF',
+                value: rmWhole(ytd((r) => r.employer)),
+                body: <FoldLine label="The company's share" value={rm(ytd((r) => r.employer))} />,
+              },
+            ]}
+          />
+        </DropCard>
       </div>
     </div>
   )

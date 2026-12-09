@@ -112,6 +112,8 @@ export interface Actions {
   applyLeave: (input: LeaveInput) => Result
   decideLeave: (id: string, approve: boolean, note: string) => Result
   cancelLeave: (id: string) => Result
+  /** Moves leave not yet started to new dates; the person's own change of approved leave goes back for approval. */
+  changeLeaveDates: (id: string, from: ISODate, to: ISODate) => Result
   submitClaim: (input: ClaimInput) => Result
   decideClaim: (id: string, approve: boolean, note: string) => Result
   setPayInput: (month: Month, personId: string, input: PayInput) => Result
@@ -122,6 +124,10 @@ export interface Actions {
   savePerson: (person: Person, pay?: Omit<Compensation, 'personId'>) => Result
   setPay: (personId: string, comp: Omit<Compensation, 'personId'>) => Result
   startJourney: (personId: string, kind: JourneyKind, dueOn: ISODate) => Result
+  /** Moves the last day of someone leaving. */
+  changeLastDay: (personId: string, lastDay: ISODate) => Result
+  /** Calls off a leaving: the person stays, and the leaving checklist goes. */
+  cancelLeaving: (personId: string) => Result
   tickTask: (journeyId: string, taskId: string) => Result
   post: (input: { title: string; body: string; audience: Audience; pinned: boolean }) => Result
   markRead: (announcementId: string) => void
@@ -294,7 +300,9 @@ export const useData = create<DataState>()(
             ? 'back to the planned roster'
             : edit.kind === 'rest'
               ? 'a rest day'
-              : `${storeById(edit.storeId)?.shortName} ${shiftOf(edit.storeId, edit.shift)?.label}`
+              : edit.kind === 'off'
+                ? 'off the roster'
+                : `${storeById(edit.storeId)?.shortName} ${shiftOf(edit.storeId, edit.shift)?.label}`
           const published = target.town && get().published[`${target.town}|${weekStart(date)}`]
           commit(
             { rosterEdits: edits },
@@ -435,6 +443,61 @@ export const useData = create<DataState>()(
           commit(
             { leave: get().leave.map((l) => (l.id === id ? { ...l, status: 'cancelled' } : l)) },
             { category: 'leave', text: `Cancelled ${req.personId === actor.id ? 'their' : `${nameOf(req.personId)}'s`} ${LEAVE_TYPES[req.type].label.toLowerCase()} for ${formatRange(req.from, req.to)}.`, subjectId: req.personId },
+          )
+          return ok
+        },
+
+        changeLeaveDates: (id, from, to) => {
+          const actor = editable()
+          if (isResult(actor)) return actor
+          const req = get().leave.find((l) => l.id === id)
+          if (!req || (req.status !== 'pending' && req.status !== 'approved')) return no('That leave cannot be moved.')
+          const hr = can(actor.role).managePeople
+          if (req.personId !== actor.id && !hr) return no('Only the person or HR can move this leave.')
+          if (req.from <= todayMY() && req.status === 'approved') return no('Leave that has started cannot be moved. Cancel what is left and apply again.')
+          if (from < todayMY()) return no('The new dates cannot be in the past.')
+          if (to < from) return no('The last day is before the first.')
+          const person = personOf(get(), req.personId)!
+          const info = LEAVE_TYPES[req.type]
+          const half = info.half && from === to ? req.half : undefined
+          const days = countDays(person, req.type, from, to, half, holidaysIn(get(), person.state, from, to))
+          if (days <= 0) return no('Those dates have no working days: they are rest days or public holidays.')
+          const clash = leaveOf(get(), req.personId).some(
+            (l) => l.id !== id && (l.status === 'pending' || l.status === 'approved') && l.from <= to && from <= l.to,
+          )
+          if (clash) return no('There is already leave on some of those days.')
+          if (info.balance) {
+            const bal = balancesOf(get(), req.personId, yearOf(from), todayMY()).find((b) => b.type === req.type)
+            const freed = yearOf(req.from) === yearOf(from) ? req.days : 0
+            if (bal && bal.left + freed < days) return no(`That is ${days} days, and ${bal.left + freed} are left this year.`)
+          }
+          if (info.fixed && days > info.fixed) return no(`${info.label} is up to ${info.fixed} days.`)
+          // HR's change stands; the person's own change of approved leave goes back to the approver.
+          const backForApproval = !hr && req.status === 'approved'
+          const approver = backForApproval ? approverFor(person, get().people, away, todayMY()) : undefined
+          const label = info.label.toLowerCase()
+          const was = formatRange(req.from, req.to)
+          const now = formatRange(from, to)
+          commit(
+            {
+              leave: get().leave.map((l) =>
+                l.id === id
+                  ? {
+                      ...l, from, to, days, ...(half ? { half } : { half: undefined }),
+                      ...(approver ? { status: 'pending' as const, decidedBy: undefined, decidedAt: undefined } : {}),
+                    }
+                  : l,
+              ),
+            },
+            {
+              category: 'leave',
+              text: `Moved ${req.personId === actor.id ? 'their' : `${person.name}'s`} ${label} from ${was} to ${now}.`,
+              subjectId: req.personId,
+            },
+            [
+              ...(req.personId !== actor.id ? [{ personId: req.personId, text: `${actor.name} moved your ${label} to ${now}.`, link: '/me/leave' }] : []),
+              ...(approver ? [{ personId: approver.id, text: `${person.name} moved ${label} to ${now} and needs it approved again.`, link: '/leave' }] : []),
+            ],
           )
           return ok
         },
@@ -670,6 +733,43 @@ export const useData = create<DataState>()(
               text: kind === 'leaving' ? `Started ${person.name}'s leaving checklist; last day ${formatDate(dueOn)}.` : `Started ${person.name}'s joining checklist.`,
               subjectId: personId,
             },
+          )
+          return ok
+        },
+
+        changeLastDay: (personId, lastDay) => {
+          const actor = editable()
+          if (isResult(actor)) return actor
+          if (!can(actor.role).managePeople) return no('Only Chloe and Davy change a last day.')
+          const person = personOf(get(), personId)
+          if (!person || !person.leftOn || person.leftOn < todayMY()) return no('That person is not leaving.')
+          if (lastDay < todayMY()) return no('The last day cannot be in the past.')
+          commit(
+            {
+              people: get().people.map((p) => (p.id === personId ? { ...p, leftOn: lastDay } : p)),
+              journeys: get().journeys.map((j) => (j.personId === personId && j.kind === 'leaving' && !j.closedAt ? { ...j, dueOn: lastDay } : j)),
+            },
+            { category: 'onboarding', text: `Moved ${person.name}'s last day from ${formatDate(person.leftOn)} to ${formatDate(lastDay)}.`, subjectId: personId },
+          )
+          return ok
+        },
+
+        cancelLeaving: (personId) => {
+          const actor = editable()
+          if (isResult(actor)) return actor
+          if (!can(actor.role).managePeople) return no('Only Chloe and Davy call off a leaving.')
+          const person = personOf(get(), personId)
+          if (!person || !person.leftOn || person.leftOn < todayMY()) return no('That person is not leaving.')
+          commit(
+            {
+              people: get().people.map((p) => {
+                if (p.id !== personId) return p
+                const { leftOn: _gone, ...rest } = p
+                return rest
+              }),
+              journeys: get().journeys.filter((j) => !(j.personId === personId && j.kind === 'leaving' && !j.closedAt)),
+            },
+            { category: 'onboarding', text: `Called off ${person.name}'s leaving; ${person.name} stays.`, subjectId: personId },
           )
           return ok
         },

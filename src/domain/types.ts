@@ -183,7 +183,8 @@ export interface Slot {
 }
 
 /** What Kelly changed on one person's day. Replaces the generated roster. */
-export type RosterEdit = { kind: 'shift'; storeId: string; shift: string } | { kind: 'rest' }
+/** A hand change to one day: a shift, a rest day, or off the roster altogether. */
+export type RosterEdit = { kind: 'shift'; storeId: string; shift: string } | { kind: 'rest' } | { kind: 'off' }
 
 export type RosterCell =
   | {
@@ -211,7 +212,8 @@ export type RosterCell =
       underlying?: Slot
     }
   | { kind: 'office'; start: Clock; end: Clock; holiday?: undefined; pendingLeave?: LeaveType }
-  | { kind: 'off'; reason: 'weekend' | 'holiday'; holiday?: string }
+  /** `removed`: taken off the roster by hand for the day (no shift, and not a rest day). */
+  | { kind: 'off'; reason: 'weekend' | 'holiday' | 'removed'; holiday?: string }
   | { kind: 'none' }
 
 // ── Attendance ─────────────────────────────────────────────────────────────
